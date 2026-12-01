@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "What can happen when a block device exposes fewer hardware dispatch contexts than there are CPUs?",
+    "choices": [
+      "Each request goes to every context",
+      "Several CPUs map to the same context",
+      "Linux disables the extra CPUs",
+      "The filesystem creates a dispatch context for each file"
+    ],
+    "answer": 1,
+    "explanation": "blk-mq maps CPUs to hardware dispatch contexts, and several CPUs can share a context."
+  },
+  {
+    "prompt": "What does queue depth describe?",
+    "choices": [
+      "The number of mounted filesystems",
+      "The number of bytes in a read",
+      "The number of CPUs listed for a queue",
+      "The number of request slots a queue can support"
+    ],
+    "answer": 3,
+    "explanation": "Depth describes capacity for requests. Queue count describes how many queues are exposed."
+  },
+  {
+    "prompt": "One worker waits for each read to finish before issuing the next. How many reads can that worker have outstanding at once?",
+    "choices": [
+      "At most one",
+      "One per CPU",
+      "One per queue",
+      "As many as the device queue depth"
+    ],
+    "answer": 0,
+    "explanation": "Waiting for completion before submitting the next read limits the worker to one outstanding read."
+  },
+  {
+    "prompt": "What does /sys/block/nvme0n1/mq/0/cpu_list show?",
+    "choices": [
+      "The CPUs currently stalled on NVMe I/O",
+      "The CPUs reserved for the Lustre server",
+      "The CPUs mapped to dispatch context 0",
+      "The CPUs that completed the most recent reads"
+    ],
+    "answer": 2,
+    "explanation": "The file reports a CPU mapping for the block device. It does not measure queue activity."
+  },
+  {
+    "prompt": "Why might a request wait in software before driver submission?",
+    "choices": [
+      "The device has already completed the request",
+      "The driver is temporarily out of resources",
+      "The queue count exceeds the number of open files",
+      "The read uses direct I/O"
+    ],
+    "answer": 1,
+    "explanation": "When the driver cannot accept more work, requests can wait in software until dispatch can continue."
+  },
+  {
+    "prompt": "How can you test whether more outstanding reads improve the Lustre benchmark?",
+    "choices": [
+      "Count the CPUs and multiply by the current throughput",
+      "Compare queue directory names before and after the run",
+      "Compare different read sizes at depth 1",
+      "Repeat the same workload at a higher sustained depth and compare throughput and latency"
+    ],
+    "answer": 3,
+    "explanation": "Varying depth while keeping the workload comparable lets you see how throughput and latency respond to more outstanding reads."
+  }
+]
