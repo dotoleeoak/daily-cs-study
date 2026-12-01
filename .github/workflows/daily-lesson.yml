@@ -1,0 +1,166 @@
+name: Generate daily lesson
+
+on:
+  schedule:
+    - cron: '0 23 * * *' # 08:00 in Asia/Seoul.
+  workflow_dispatch:
+
+concurrency:
+  group: daily-lesson
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      date: ${{ steps.plan.outputs.date }}
+      needed: ${{ steps.plan.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check today's lesson
+        id: plan
+        shell: bash
+        run: |
+          date=$(TZ=Asia/Seoul date +%F)
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          if [[ -f "lessons/$date.md" && -f "lessons/$date.quiz.json" ]]; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write the lesson with Codex
+        if: steps.plan.outputs.needed == 'true'
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          responses-api-endpoint: https://openrouter.ai/api/v1/responses
+          model: openai/gpt-6.2-sol
+          permission-profile: ':workspace'
+          safety-strategy: drop-sudo
+          prompt: |
+            Write one English lesson for a junior Ceph and Lustre engineer.
+            The lesson date in Seoul is ${{ steps.plan.outputs.date }}.
+
+            Review the lesson titles in lessons/ and use Day 1 as the format
+            example. Follow the schema rules in src/lesson.js and src/visuals.js.
+            Avoid repeating earlier topics. Rotate across NVMe and disks, OS and
+            block I/O, filesystems and Lustre, Ceph and distributed systems,
+            RDMA, SPDK, and GPU Direct Storage.
+
+            Write lessons/${{ steps.plan.outputs.date }}.md with YAML front
+            matter containing single-line title (<= 100 chars), topic (<= 80
+            chars), and summary (<= 280 chars), a concise reading in short
+            sections, a realistic example under "## In practice", and
+            primary-source links under "## Sources". Use a table or a fenced
+            flow diagram when it helps explain the concept. A flow diagram uses
+            two to six short steps, one per line, each <= 100 chars. Use web
+            search to verify facts and source links.
+
+            Write lessons/${{ steps.plan.outputs.date }}.quiz.json as an array
+            of five to ten objects. Each object must have only four keys:
+            prompt (<= 240 chars), choices (four distinct strings, each <= 200
+            chars), answer (integer 0 to 3), and explanation (<= 500 chars).
+            If one of the two files already exists, preserve it and write only
+            its companion. Leave other files alone. The workflow handles Git.
+
+      - name: Format the checkout
+        shell: bash
+        run: |
+          git diff --quiet HEAD --
+          pnpm format --config .prettierrc
+
+      - name: Collect the two lesson files
+        id: collect
+        if: steps.plan.outputs.needed == 'true'
+        env:
+          LESSON_DATE: ${{ steps.plan.outputs.date }}
+        shell: bash
+        run: |
+          artifact_dir=$(mktemp -d "$RUNNER_TEMP/lesson.XXXXXX")
+          for file in "$LESSON_DATE.md" "$LESSON_DATE.quiz.json"; do
+            source="lessons/$file"
+            if [[ ! -f "$source" || -L "$source" ]]; then
+              echo "::error::Expected a regular file at $source"
+              exit 1
+            fi
+            if git cat-file -e "HEAD:$source" 2>/dev/null; then
+              # Preserve an existing companion byte for byte for the publish job.
+              git show "HEAD:$source" > "$artifact_dir/$file"
+            else
+              install -m 0644 -- "$source" "$artifact_dir/$file"
+            fi
+          done
+          echo "path=$artifact_dir" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.needed == 'true'
+        with:
+          name: daily-lesson
+          path: ${{ steps.collect.outputs.path }}
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      LESSON_DATE: ${{ needs.generate.outputs.date }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        if: needs.generate.outputs.needed == 'true'
+        with:
+          name: daily-lesson
+          path: ${{ runner.temp }}/daily-lesson
+
+      - name: Commit and push the lesson
+        if: needs.generate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          if [[ -f "lessons/$LESSON_DATE.md" && -f "lessons/$LESSON_DATE.quiz.json" ]]; then
+            exit 0
+          fi
+          for file in "$LESSON_DATE.md" "$LESSON_DATE.quiz.json"; do
+            target="lessons/$file"
+            artifact="$RUNNER_TEMP/daily-lesson/$file"
+            if [[ -e "$target" ]]; then
+              if ! cmp -s -- "$artifact" "$target"; then
+                echo "::error::$target changed during generation. Re-run all jobs against the latest main."
+                exit 1
+              fi
+            else
+              install -m 0644 -- "$artifact" "$target"
+            fi
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "lessons/$LESSON_DATE.md" "lessons/$LESSON_DATE.quiz.json"
+          git commit -m "Add lesson for $LESSON_DATE"
+          git push origin HEAD:refs/heads/main
+
+      # A push made with GITHUB_TOKEN does not trigger the Pages workflow.
+      - name: Start GitHub Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

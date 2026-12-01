@@ -1,0 +1,22 @@
+{
+  "name": "daily-cs-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "format": "prettier --write .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "lefthook": "2.2.4",
+    "prettier": "3.8.3"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

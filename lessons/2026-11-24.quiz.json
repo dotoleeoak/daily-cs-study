@@ -1,0 +1,58 @@
+[
+  {
+    "prompt": "Which layer decides the minimum space BlueStore reserves for a fresh extent?",
+    "choices": [
+      "The RADOS client",
+      "The BlueStore allocator",
+      "The NVMe submission queue",
+      "The CRUSH map"
+    ],
+    "answer": 1,
+    "explanation": "The local BlueStore allocator reserves space on the OSD’s primary block device."
+  },
+  {
+    "prompt": "How much capacity does a 1 KiB object allocate across three replicas in the example?",
+    "choices": ["3 KiB", "4 KiB", "9 KiB", "12 KiB"],
+    "answer": 3,
+    "explanation": "Each copy occupies one 4 KiB unit. Three copies allocate 3 × 4 KiB."
+  },
+  {
+    "prompt": "How much of those 12 KiB is unused within the allocated units?",
+    "choices": ["9 KiB", "11 KiB", "3 KiB", "8 KiB"],
+    "answer": 0,
+    "explanation": "The three replicas contain 3 KiB of payload in total. Subtract that from 12 KiB to get 9 KiB."
+  },
+  {
+    "prompt": "What happens to an existing OSD when the allocation-size default changes?",
+    "choices": [
+      "It adopts the default on restart",
+      "It shrinks existing extents",
+      "It keeps the allocation size set at creation",
+      "It follows the pool’s replication setting"
+    ],
+    "answer": 2,
+    "explanation": "BlueStore records the effective allocation size when the OSD is created."
+  },
+  {
+    "prompt": "What does the example’s 12× ratio measure?",
+    "choices": [
+      "NAND wear",
+      "Allocated space divided by the original payload",
+      "The number of block I/O requests",
+      "Write latency divided by read latency"
+    ],
+    "answer": 1,
+    "explanation": "The ratio compares capacity reserved across replicas with the original logical object size."
+  },
+  {
+    "prompt": "Why can two OSDs on the same SSD model allocate different amounts for a small object?",
+    "choices": [
+      "They use different OSD IDs",
+      "One SSD has a longer name",
+      "Their CPU clocks differ",
+      "They were created with different allocation sizes"
+    ],
+    "answer": 3,
+    "explanation": "OSDs keep their creation-time allocation sizes, so different defaults or explicit settings can produce different layouts on identical hardware."
+  }
+]
