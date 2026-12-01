@@ -105,7 +105,7 @@ jobs:
           done
           echo "path=$artifact_dir" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.plan.outputs.needed == 'true'
         with:
           name: daily-lesson
@@ -128,7 +128,7 @@ jobs:
         with:
           ref: main
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: needs.generate.outputs.needed == 'true'
         with:
           name: daily-lesson
