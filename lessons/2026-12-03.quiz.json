@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "A file has 1 MiB stripes and an ordered OST list of 7, 2, 11, 4. Which OST holds the byte at offset 5 MiB?",
+    "choices": ["OST 7", "OST 2", "OST 11", "OST 4"],
+    "answer": 1,
+    "explanation": "Offset 5 MiB starts chunk 5. The remainder of 5 divided by 4 is 1, and slot 1 maps to OST 2."
+  },
+  {
+    "prompt": "A read starts at 960 KiB and reads 128 KiB on a file with 1 MiB stripes. How many bytes belong to each of the first two slots?",
+    "choices": [
+      "128 KiB in slot 0 only",
+      "128 KiB in slot 1 only",
+      "96 KiB in slot 0 and 32 KiB in slot 1",
+      "64 KiB in slot 0 and 64 KiB in slot 1"
+    ],
+    "answer": 3,
+    "explanation": "The read starts 64 KiB before the boundary at 1,024 KiB. The remaining 64 KiB falls in slot 1."
+  },
+  {
+    "prompt": "Which layout should you inspect to map offsets for an existing checkpoint file?",
+    "choices": [
+      "The checkpoint file's layout",
+      "The current default layout of its parent directory",
+      "The layout of any file of the same size",
+      "The OST list sorted by index"
+    ],
+    "answer": 0,
+    "explanation": "The existing file's layout records the mapping. Directory defaults guide file creation, and the order of OST indexes matters."
+  },
+  {
+    "prompt": "What does a four-slot RAID0 layout establish about a 256 KiB header starting at byte zero with a 1 MiB stripe size?",
+    "choices": [
+      "The read uses four OSTs",
+      "The read issues four RPCs",
+      "All header bytes map to slot 0",
+      "The first OST must read 1 MiB from disk"
+    ],
+    "answer": 2,
+    "explanation": "All the requested bytes fall within the first 1 MiB stripe. Caching and read-ahead can change the I/O observed during the read."
+  },
+  {
+    "prompt": "Why can four different OST indexes correspond to fewer than four OSS hosts?",
+    "choices": [
+      "OST indexes always encode CPU IDs",
+      "An OSS can serve multiple OSTs",
+      "A stripe slot is a server thread",
+      "Each layout creates four logical servers"
+    ],
+    "answer": 1,
+    "explanation": "An OST is a storage target, and an OSS is the server that serves it. One server can serve multiple targets."
+  },
+  {
+    "prompt": "A service reads only the first 256 KiB of each of many files with 1 MiB stripes. Why can those reads reach different OSTs?",
+    "choices": [
+      "Every open rotates the file's stripe order",
+      "The stripe size shrinks when the header is read",
+      "Every read is evenly split across the stripe count",
+      "Different files can have different OSTs in their first slot"
+    ],
+    "answer": 3,
+    "explanation": "Each header fits in its own file's first slot. Compare the ordered layouts across files to see which OSTs hold those slots."
+  }
+]
