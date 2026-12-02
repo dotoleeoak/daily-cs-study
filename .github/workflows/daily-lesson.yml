@@ -54,20 +54,33 @@ jobs:
             Write one English lesson for a junior Ceph and Lustre engineer.
             The lesson date in Seoul is ${{ steps.plan.outputs.date }}.
 
-            Review the lesson titles in lessons/ and use Day 1 as the format
-            example. Follow the schema rules in src/lesson.js and src/visuals.js.
-            Avoid repeating earlier topics. Rotate across NVMe and disks, OS and
-            block I/O, filesystems and Lustre, Ceph and distributed systems,
-            RDMA, SPDK, and GPU Direct Storage.
+            Use lessons/2026-11-24.md and lessons/2026-12-02.md as examples of
+            depth and structure. Review the archive to avoid repeating topics.
+            Rotate across NVMe and disks, OS and block I/O, filesystems and
+            Lustre, Ceph and distributed systems, RDMA, SPDK, and GPU Direct
+            Storage. Follow the schema rules in src/lesson.js and src/visuals.js.
 
-            Write lessons/${{ steps.plan.outputs.date }}.md with YAML front
-            matter containing single-line title (<= 100 chars), topic (<= 80
-            chars), and summary (<= 280 chars), a concise reading in short
-            sections, a realistic example under "## In practice", and
-            primary-source links under "## Sources". Use a table or a fenced
-            flow diagram when it helps explain the concept. A flow diagram uses
-            two to six short steps, one per line, each <= 100 chars. Use web
-            search to verify facts and source links.
+            Write lessons/${{ steps.plan.outputs.date }}.md with single-line
+            YAML front matter fields: title (<= 100 chars), topic (<= 80 chars),
+            and summary (<= 280 chars). The complete file must be 100–150 lines
+            after Prettier formatting, including front matter and blank lines.
+            Add useful detail instead of padding with repetition, extra blank
+            lines, or manual line wrapping. For a newly written Markdown file,
+            check the formatted line count and revise if it is out of range:
+            pnpm exec prettier "lessons/${{ steps.plan.outputs.date }}.md" | wc -l
+
+            Teach one core concept in short sections. Explain how it works and
+            distinguish it from something a junior engineer might confuse it
+            with. Use a worked calculation, table, or flow diagram where it
+            helps. A flow diagram uses two to six steps, one per line, each
+            <= 100 chars. Use existing Markdown features; do not add site code.
+
+            Under "## In practice", walk through a realistic task with concrete
+            steps, what to look for, and how to interpret the result. Label
+            illustrative results and explain what they do not establish.
+            Include two or three short self-checks with answers under
+            "## Quick check". End with primary-source links under "## Sources".
+            Use web search to verify technical claims and source links.
 
             Write lessons/${{ steps.plan.outputs.date }}.quiz.json as an array
             of five to ten objects. Each object must have only four keys:

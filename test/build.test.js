@@ -53,6 +53,7 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
   assert.match(home, /<button[^>]*aria-label="Dark theme"[^>]*>/)
   assert.ok(await readFile(join(output, 'theme.js'), 'utf8'))
   assert.ok(home.includes('href="./lessons/' + firstDate + '/index.html"'))
+  assert.ok(home.includes(`<small><time datetime="${nextDate}">`))
   assert.match(home, /&lt;div&gt;Lesson authors write Markdown/)
   const past = await readFile(
     join(output, 'lessons', firstDate, 'index.html'),

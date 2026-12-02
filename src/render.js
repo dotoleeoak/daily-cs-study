@@ -24,7 +24,7 @@ export function render(lesson, archive, root) {
     .map(
       (entry) =>
         `<li><a href="${root}lessons/${entry.date}/index.html"${entry.date === lesson.date ? ' aria-current="page"' : ''}>
-      <small>${entry.date === archive[0].date ? 'Latest · ' : ''}<time datetime="${entry.date}">${dateFormat.format(new Date(entry.date))}</time></small>${escape(entry.title)}</a></li>`
+      <small><time datetime="${entry.date}">${dateFormat.format(new Date(entry.date))}</time></small>${escape(entry.title)}</a></li>`
     )
     .join('')
   const questions = lesson.quiz
