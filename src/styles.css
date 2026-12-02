@@ -259,24 +259,14 @@ h1 {
 .feedback strong {
   color: var(--text);
 }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem 0.85rem;
-}
-.actions button {
+#quiz-form button {
   min-height: 2.75rem;
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--mint);
   border-radius: 0.35rem;
-  background: var(--mint);
-  color: #122421;
-  font-weight: 700;
-}
-.actions button[type='reset'] {
   background: transparent;
   color: var(--mint);
+  font-weight: 700;
 }
 #score {
   min-height: 1.5em;

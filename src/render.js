@@ -38,7 +38,9 @@ export function render(lesson, archive, root) {
       return `<div class="question" data-answer="${question.answer}">
       <h3 id="question-${index}">${index + 1}. ${escape(question.prompt)}</h3>
       <fieldset aria-labelledby="question-${index}" class="options">${options}</fieldset>
-      <p class="feedback" hidden><strong></strong>${escape(question.explanation)}</p></div>`
+      <div role="status">
+        <p class="feedback" hidden><strong></strong><br>${escape(question.explanation)}</p>
+      </div></div>`
     })
     .join('')
   return `<!doctype html>
@@ -86,7 +88,7 @@ export function render(lesson, archive, root) {
           <h2>Knowledge check</h2>
           <form id="quiz-form">
             ${questions}
-            <div class="actions"><button type="submit">Check answers</button><button type="reset">Reset</button></div>
+            <button type="reset">Reset</button>
             <p id="score" role="status"></p>
           </form>
           <noscript>Enable JavaScript to check your answers.</noscript>

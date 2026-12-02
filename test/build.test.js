@@ -64,6 +64,12 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
   assert.match(past, /<figure class="allocation" data-allocation>/)
   assert.match(past, /<h2 id="example">In practice<\/h2>/)
   assert.equal([...past.matchAll(/class="question"/g)].length, 6)
+  assert.equal(
+    [...past.matchAll(/role="status">\s*<p class="feedback" hidden>/g)].length,
+    6
+  )
+  assert.match(past, /<button type="reset">Reset<\/button>/)
+  assert.doesNotMatch(past, /Check answers|<button type="submit">/)
 })
 
 test('The build rejects missing or invalid quizzes and orphaned quiz files', async (t) => {
