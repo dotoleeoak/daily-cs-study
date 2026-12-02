@@ -43,6 +43,7 @@ export async function build(lessonDir, outputDir) {
   await mkdir(outputDir, { recursive: true })
   for (const asset of [
     'styles.css',
+    'theme.js',
     'archive.js',
     'allocation.js',
     'quiz.js',

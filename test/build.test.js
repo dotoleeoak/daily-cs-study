@@ -49,7 +49,9 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
 
   const home = await readFile(join(output, 'index.html'), 'utf8')
   assert.match(home, /<h1>NVMe queues &amp; completions<\/h1>/)
-  assert.match(home, /href="\.\/styles.css"/)
+  assert.match(home, /src="\.\/theme\.js"[\s\S]*href="\.\/styles.css"/)
+  assert.match(home, /<button[^>]*aria-label="Dark theme"[^>]*>/)
+  assert.ok(await readFile(join(output, 'theme.js'), 'utf8'))
   assert.ok(home.includes('href="./lessons/' + firstDate + '/index.html"'))
   assert.match(home, /&lt;div&gt;Lesson authors write Markdown/)
   const past = await readFile(
@@ -58,6 +60,8 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
   )
   assert.match(past, /<h1>BlueStore allocation units<\/h1>/)
   assert.match(past, /href="\.\.\/\.\.\/index.html">Latest lesson/)
+  assert.match(past, /src="\.\.\/\.\.\/theme\.js"/)
+  assert.match(past, /<button[^>]*aria-label="Dark theme"[^>]*>/)
   assert.match(past, /src="\.\.\/\.\.\/quiz.js"/)
   assert.match(past, /<table>/)
   assert.match(past, /<ol class="lesson-flow">/)

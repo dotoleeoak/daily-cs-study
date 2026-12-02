@@ -51,6 +51,7 @@ export function render(lesson, archive, root) {
   <title>${escape(lesson.title)} · Storage Fieldnotes</title>
   <meta name="description" content="${escape(lesson.summary)}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b3537'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16' stroke='%2383ead4' stroke-width='2'/%3E%3C/svg%3E">
+  <script src="${root}theme.js"></script>
   <link rel="stylesheet" href="${root}styles.css">
   <script defer src="${root}archive.js"></script>
   <script defer src="${root}quiz.js"></script>
@@ -60,7 +61,18 @@ export function render(lesson, archive, root) {
   <a class="skip" href="#main">Skip to lesson</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="${root}index.html">Storage Fieldnotes</a>
+      <div class="topbar-brand">
+        <a class="brand" href="${root}index.html">Storage Fieldnotes</a>
+        <button type="button" id="theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Toggle dark theme" hidden>
+          <svg class="theme-to-light" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </svg>
+          <svg class="theme-to-dark" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>
+          </svg>
+        </button>
+      </div>
       <nav class="nav" aria-label="Lesson sections">
         ${current ? '' : `<a href="${root}index.html">Latest lesson</a>`}
         <a href="#concept">Reading</a>${lesson.hasExample ? '<a href="#example">Example</a>' : ''}<a href="#quiz">Quiz</a>
