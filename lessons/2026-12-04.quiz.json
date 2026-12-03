@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "ibv_post_send returns zero for a signaled non-inline RC RDMA Write. What has the requester learned?",
+    "choices": [
+      "The responder validated the payload",
+      "The request was accepted for posting",
+      "The source buffer can already be reused",
+      "A responder receive completion is ready"
+    ],
+    "answer": 1,
+    "explanation": "Posting and completing are separate events. Poll the send CQ for the matching success completion before reclaiming the source in this example."
+  },
+  {
+    "prompt": "A successful ordinary RDMA Write updates a registered slot. What receive completion should the responder expect for it?",
+    "choices": [
+      "One for every packet",
+      "One for the final packet",
+      "One with an immediate value of zero",
+      "None for this write"
+    ],
+    "answer": 3,
+    "explanation": "An ordinary Write directly targets the registered memory region and does not consume a posted Receive or generate a responder receive completion."
+  },
+  {
+    "prompt": "Where does the payload of RDMA Write with Immediate land?",
+    "choices": [
+      "At the remote address specified by the write",
+      "In the buffer attached to the posted Receive",
+      "Inside the receive CQ entry",
+      "In a buffer selected by the immediate value"
+    ],
+    "answer": 0,
+    "explanation": "The address and rkey identify the write destination. The posted Receive is consumed for the notification, and the immediate value can identify the transfer."
+  },
+  {
+    "prompt": "The requester gets a send completion, but the responder may still be comparing the old contents of the slot. What should govern reusing the remote slot?",
+    "choices": [
+      "The next successful ibv_post_send call",
+      "The local source buffer becoming reusable",
+      "An application signal releasing the remote slot",
+      "The size of the posted Receive"
+    ],
+    "answer": 2,
+    "explanation": "Local completion releases the local source. The protocol must establish when the receiver is finished with the destination so it can be overwritten safely."
+  },
+  {
+    "prompt": "A responder sends an acknowledgment after comparing the bytes in RAM. What guarantee can the requester infer from that acknowledgment?",
+    "choices": [
+      "The data was persisted to an OST",
+      "The receiver finished the comparison defined by the protocol",
+      "The backing device flushed its cache",
+      "The transfer will survive a power loss"
+    ],
+    "answer": 1,
+    "explanation": "The acknowledgment confirms the application action that preceded it. In this protocol that action is a RAM comparison, with no storage commit step."
+  },
+  {
+    "prompt": "The responder expects a Write with Immediate notification. Which preparation lets it receive that notification?",
+    "choices": [
+      "Put the immediate value in the destination buffer",
+      "Set IBV_SEND_SIGNALED on the responder queue pair",
+      "Post a send work request with the same work request ID",
+      "Post a Receive on the responder queue pair before the write"
+    ],
+    "answer": 3,
+    "explanation": "Write with Immediate consumes a Receive and reports arrival on the responder's receive CQ. The requester work request ID is local to the requester."
+  }
+]
