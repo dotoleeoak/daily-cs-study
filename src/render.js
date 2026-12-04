@@ -55,7 +55,6 @@ export function render(lesson, archive, root) {
   <link rel="stylesheet" href="${root}styles.css">
   <script defer src="${root}archive.js"></script>
   <script defer src="${root}quiz.js"></script>
-  <script defer src="${root}allocation.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to lesson</a>

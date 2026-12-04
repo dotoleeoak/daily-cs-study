@@ -55,18 +55,30 @@ jobs:
             The lesson date in Seoul is ${{ steps.plan.outputs.date }}.
 
             Use lessons/2026-11-24.md and lessons/2026-12-02.md as examples of
-            depth and structure. Review the archive to avoid repeating topics.
-            Rotate across NVMe and disks, OS and block I/O, filesystems and
-            Lustre, Ceph and distributed systems, RDMA, SPDK, and GPU Direct
-            Storage. Follow the schema rules in src/lesson.js and src/visuals.js.
+            depth and structure. Read the most recent earlier lesson and scan
+            the archive before choosing a topic. Prefer to stay in the same
+            broad area for several lessons when there are useful follow-ups.
+            Each lesson should teach a distinct subtopic, not repeat the same
+            explanation. For example, after RDMA Write completion, a lesson
+            could cover receive queue exhaustion, and another could cover
+            shared receive queues. All three are RDMA lessons.
+
+            Briefly explain the connection when it helps, and recap only what
+            readers need to understand this lesson on its own. A neighboring
+            layer or a new troubleshooting problem can also be a natural next
+            step. When the thread runs out of useful follow-ups, start a new
+            one rather than forcing a connection. NVMe and disks, OS and block
+            I/O, filesystems and Lustre, Ceph and distributed systems, RDMA,
+            SPDK, and GPU Direct Storage are topic areas, not a daily rotation.
+            Follow the schema rules in src/lesson.js and src/visuals.js.
 
             Write lessons/${{ steps.plan.outputs.date }}.md with single-line
             YAML front matter fields: title (<= 100 chars), topic (<= 80 chars),
-            and summary (<= 280 chars). The complete file must be 100–150 lines
-            after Prettier formatting, including front matter and blank lines.
-            Add useful detail instead of padding with repetition, extra blank
-            lines, or manual line wrapping. For a newly written Markdown file,
-            check the formatted line count and revise if it is out of range:
+            and summary (<= 280 chars). Aim for about 100 lines after Prettier
+            formatting, including front matter and blank lines. This is a
+            target, not a fixed limit. Do not pad with repetition, extra blank
+            lines, or manual line wrapping. Check the formatted line count for
+            a newly written lesson and tighten it if it runs long:
             pnpm exec prettier "lessons/${{ steps.plan.outputs.date }}.md" | wc -l
 
             Teach one core concept in short sections. Explain how it works and
@@ -74,6 +86,20 @@ jobs:
             with. Use a worked calculation, table, or flow diagram where it
             helps. A flow diagram uses two to six steps, one per line, each
             <= 100 chars. Use existing Markdown features; do not add site code.
+            Use SVG diagrams wherever they make the lesson easier to follow,
+            such as for branching paths, boundaries, mappings, or state changes.
+            Let the content determine how many diagrams to use. Use multiple
+            diagrams when separate views are easier to read than one crowded
+            drawing, and skip them when prose or a table works better. Avoid
+            duplicating tables just to add visuals. Keep the explanation
+            understandable without the images.
+
+            Follow the SVG examples in lessons/. Put alt text (1–200 chars)
+            after svg on the opening fence. Each fence contains one
+            <svg viewBox="0 0 WIDTH HEIGHT"> with dimensions 1–2048, and only
+            rect, circle, line, polyline, polygon, and text as direct children.
+            Use numeric coordinates and sizes, and hex colors or none.
+            No HTML, scripts, event handlers, CSS, or external references.
 
             Under "## In practice", walk through a realistic task with concrete
             steps, what to look for, and how to interpret the result. Label
@@ -87,7 +113,9 @@ jobs:
             prompt (<= 240 chars), choices (four distinct strings, each <= 200
             chars), answer (integer 0 to 3), and explanation (<= 500 chars).
             If one of the two files already exists, preserve it and write only
-            its companion. Leave other files alone. The workflow handles Git.
+            its companion. Run pnpm build after writing both files and fix any
+            issues in the new lesson files. Leave other files alone. The
+            workflow handles Git.
 
       - name: Format the checkout
         shell: bash

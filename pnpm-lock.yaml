@@ -222,6 +222,9 @@ importers:
       markdown-it:
         specifier: 15.0.3
         version: 15.0.3
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -376,10 +379,23 @@ packages:
       }
     engines: { node: '>=6' }
 
+  saxes@6.0.0:
+    resolution:
+      {
+        integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==,
+      }
+    engines: { node: '>=v12.22.7' }
+
   uc.micro@3.0.0:
     resolution:
       {
         integrity: sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw==,
+      }
+
+  xmlchars@2.2.0:
+    resolution:
+      {
+        integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==,
       }
 
   yaml@2.9.1:
@@ -461,6 +477,12 @@ snapshots:
 
   punycode.js@2.3.1: {}
 
+  saxes@6.0.0:
+    dependencies:
+      xmlchars: 2.2.0
+
   uc.micro@3.0.0: {}
+
+  xmlchars@2.2.0: {}
 
   yaml@2.9.1: {}

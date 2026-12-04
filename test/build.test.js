@@ -42,7 +42,10 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
     reading.replace(
       'title: BlueStore allocation units',
       'title: NVMe queues & completions'
-    ) + '\n<div>Lesson authors write Markdown.</div>\n'
+    ) +
+      '\n<div>Lesson authors write Markdown.</div>\n' +
+      '\n```flow\nSubmit a request\nPoll for completion\n```\n' +
+      '\n```svg Two queues\n<svg viewBox="0 0 320 120"><rect width="24" height="12"/></svg>\n```\n'
   )
   await add(nextDate + '.quiz.json', quiz)
   await build(lessons, output)
@@ -55,6 +58,8 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
   assert.ok(home.includes('href="./lessons/' + firstDate + '/index.html"'))
   assert.ok(home.includes(`<small><time datetime="${nextDate}">`))
   assert.match(home, /&lt;div&gt;Lesson authors write Markdown/)
+  assert.match(home, /<img class="lesson-diagram"[^>]+alt="Two queues">/)
+  assert.match(home, /<ol class="lesson-flow">/)
   const past = await readFile(
     join(output, 'lessons', firstDate, 'index.html'),
     'utf8'
@@ -65,8 +70,11 @@ test('A new Markdown and quiz pair becomes the homepage and preserves Day 1', as
   assert.match(past, /<button[^>]*aria-label="Dark theme"[^>]*>/)
   assert.match(past, /src="\.\.\/\.\.\/quiz.js"/)
   assert.match(past, /<table>/)
-  assert.match(past, /<ol class="lesson-flow">/)
-  assert.match(past, /<figure class="allocation" data-allocation>/)
+  assert.match(past, /<img class="lesson-diagram"/)
+  assert.doesNotMatch(past, /allocation\.js|data-allocation/)
+  await assert.rejects(readFile(join(output, 'allocation.js')), {
+    code: 'ENOENT',
+  })
   assert.match(past, /<h2 id="example">In practice<\/h2>/)
   assert.equal([...past.matchAll(/class="question"/g)].length, 6)
   assert.equal(

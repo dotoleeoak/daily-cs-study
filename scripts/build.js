@@ -41,13 +41,7 @@ export async function build(lessonDir, outputDir) {
 
   await rm(outputDir, { recursive: true, force: true })
   await mkdir(outputDir, { recursive: true })
-  for (const asset of [
-    'styles.css',
-    'theme.js',
-    'archive.js',
-    'allocation.js',
-    'quiz.js',
-  ]) {
+  for (const asset of ['styles.css', 'theme.js', 'archive.js', 'quiz.js']) {
     await copyFile(join(project, 'src', asset), join(outputDir, asset))
   }
   await writeFile(

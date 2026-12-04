@@ -1,13 +1,17 @@
 import MarkdownIt from 'markdown-it'
 import { parse } from 'yaml'
-import { renderAllocation, renderFlow } from './visuals.js'
+import { renderSvg } from './svg.js'
+import { renderFlow } from './visuals.js'
 
 const markdown = new MarkdownIt({ html: false })
 const renderFence = markdown.renderer.rules.fence
 markdown.renderer.rules.fence = (tokens, index, options, env, renderer) => {
   const { info, content } = tokens[index]
-  if (info.trim() === 'flow') return renderFlow(content)
-  if (info.trim() === 'allocation') return renderAllocation()
+  const language = info.trim()
+  if (language === 'flow') return renderFlow(content)
+  if (/^svg(?:\s|$)/.test(language)) {
+    return renderSvg(content, language.slice(3).trim())
+  }
   return renderFence(tokens, index, options, env, renderer)
 }
 markdown.renderer.rules.table_open = () =>
