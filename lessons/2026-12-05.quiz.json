@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "Two SPDK threads read the same bdev. Which setup follows the channel ownership rule?",
+    "choices": [
+      "Share the open descriptor and acquire a channel on each thread",
+      "Share the first thread's channel and open two descriptors",
+      "Acquire both channels on the first thread before passing one away",
+      "Share the first thread's channel whenever both threads run on one CPU"
+    ],
+    "answer": 0,
+    "explanation": "A descriptor can be shared. Each submitting SPDK thread acquires and uses its own channel on that thread."
+  },
+  {
+    "prompt": "A trace shows thread B preparing a read with channel C0, whose owner is A. What should you inspect first?",
+    "choices": [
+      "The NVMe namespace's logical block size",
+      "Whether the shared descriptor is read-only",
+      "Whether the request handoff or worker setup copied A's channel into B",
+      "Whether the SSD has a spare hardware queue"
+    ],
+    "answer": 2,
+    "explanation": "The trace identifies an ownership mismatch before submission. B needs a channel acquired on B, even if it uses the same descriptor."
+  },
+  {
+    "prompt": "What can two application-level bdev channels tell you about the number of hardware queues?",
+    "choices": [
+      "Exactly two queues exist",
+      "One queue exists per shared descriptor",
+      "Both channels must use the same queue",
+      "The queue count depends on the backend and cannot be inferred from this alone"
+    ],
+    "answer": 3,
+    "explanation": "A bdev channel holds thread-local context. Backends can organize their queues and underlying channels differently."
+  },
+  {
+    "prompt": "What does a zero return code from the bdev read submission establish?",
+    "choices": [
+      "The read data has been verified",
+      "The request was accepted and its outcome comes through the callback",
+      "The disk has finished transferring the data",
+      "The worker can release its channel immediately"
+    ],
+    "answer": 1,
+    "explanation": "Submission and completion are separate. Check the callback's success flag for the outcome of an accepted read."
+  },
+  {
+    "prompt": "Which shutdown sequence preserves channel and descriptor lifetimes?",
+    "choices": [
+      "Close the descriptor and then poll for outstanding completions",
+      "Release every channel from the management thread and then stop submissions",
+      "Stop new requests, finish outstanding I/O, release channels on their owners, then close the descriptor",
+      "Release channels after the last submission and close the descriptor after the last callback"
+    ],
+    "answer": 2,
+    "explanation": "Outstanding I/O must finish while its channel and descriptor are live. Release channels on their owning threads before closing the shared descriptor."
+  },
+  {
+    "prompt": "A read submission returns an error immediately. How should the outstanding counter treat that request?",
+    "choices": [
+      "Track it as outstanding until a callback reports failure",
+      "Count it against the other worker's channel",
+      "Reset the worker's entire outstanding counter",
+      "Handle the error immediately and exclude that request from the accepted outstanding count"
+    ],
+    "answer": 3,
+    "explanation": "A rejected submission produces no completion callback. The outstanding count should track accepted requests that still await completion."
+  }
+]
