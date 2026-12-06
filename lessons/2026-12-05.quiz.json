@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "An RC responder configured its private receive queue for eight entries but posted only two Receives. With no reposts, which Send first runs out of Receives?",
+    "choices": [
+      "The second Send",
+      "The third Send",
+      "The eighth Send",
+      "The ninth Send"
+    ],
+    "answer": 1,
+    "explanation": "Only successful posts make Receives available. The first two Sends consume those two Receives; configured capacity does not supply the other six."
+  },
+  {
+    "prompt": "The sender's rnr_retry is 1. It gets an RNR reply, and the responder posts a Receive before the retry arrives. What can happen?",
+    "choices": [
+      "The first RNR always ends the Send",
+      "The sender needs to post a local Receive first",
+      "The retry can use the new Receive and succeed",
+      "The responder must reconnect to make the Receive visible"
+    ],
+    "answer": 2,
+    "explanation": "An RNR reply can leave the Send pending while the requester waits. The permitted retry can consume a newly posted Receive on the same connection."
+  },
+  {
+    "prompt": "Which setting controls how long the responder asks the requester to wait after an RNR reply?",
+    "choices": [
+      "The responder's min_rnr_timer",
+      "The requester's rnr_retry",
+      "The requester's send queue capacity",
+      "The responder's receive CQ capacity"
+    ],
+    "answer": 0,
+    "explanation": "The wait is indicated by the responder's RNR reply. The requester's rnr_retry determines how many such retries it will attempt, not the wait duration."
+  },
+  {
+    "prompt": "ibv_post_send returned success, but the work completion reports IBV_WC_RNR_RETRY_EXC_ERR. What does that tell you?",
+    "choices": [
+      "The Send succeeded because posting succeeded",
+      "The receiver processed the message but did not reply at the application layer",
+      "The network silently dropped every attempt",
+      "The Send was accepted locally, but RNR replies exhausted its RNR retry budget"
+    ],
+    "answer": 3,
+    "explanation": "Posting and completing are separate. An RNR retry error comes from a responder reply, not from the absence of any transport response."
+  },
+  {
+    "prompt": "A receiver polls its CQ promptly but holds each received buffer while a worker processes it. Sends start getting RNR during bursts. What should you measure first?",
+    "choices": [
+      "Whether the send CQ has more entries than the receive CQ",
+      "The delay between each Receive completion and posting a replacement",
+      "The size of the RDMA Write destination region",
+      "The interval between disk flushes on the requester"
+    ],
+    "answer": 1,
+    "explanation": "Draining completions does not replenish the receive queue. A gap before reposting or providing a replacement can exhaust the available Receives."
+  },
+  {
+    "prompt": "What happens to the RNR retry limit when you change rnr_retry from 6 to 7?",
+    "choices": [
+      "It becomes seven retries",
+      "It becomes zero retries",
+      "It becomes unlimited for RNR replies",
+      "It stays at six and adds one transport retry"
+    ],
+    "answer": 2,
+    "explanation": "Seven is a special encoding for unlimited RNR retries. It neither posts Receives nor changes the separate transport retry budget."
+  }
+]

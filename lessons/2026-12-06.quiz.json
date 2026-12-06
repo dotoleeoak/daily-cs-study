@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "Two RC connections each have two posted Receives on private queues. The server polls both through one CQ. A gets RNR after using its two Receives; B has used none. Why can't A use B's entries?",
+    "choices": [
+      "B has to consume one entry before A can borrow the other",
+      "Polling the shared CQ returned B's unused Receives to the application",
+      "The queue entries belong to B; sharing a CQ only shares the results queue",
+      "A's Send is too large for an entry whenever both QPs use one CQ"
+    ],
+    "answer": 2,
+    "explanation": "B's posted Receives are private to B. A cannot draw from that queue, even if both QPs send their completions to the same CQ."
+  },
+  {
+    "prompt": "An SRQ starts with five posted Receives and no reposts. A completes four Sends before B starts. How many of B's next two Sends can the remaining pool accept?",
+    "choices": [
+      "One",
+      "Two",
+      "None",
+      "It depends on whether the two QPs share a CQ"
+    ],
+    "answer": 0,
+    "explanation": "A consumed four of the five entries. One remains for whichever attached QP needs it next; B has no separately reserved entries."
+  },
+  {
+    "prompt": "You create two QPs with the same SRQ in their initialization attributes. Where do you post the Receives they are meant to share?",
+    "choices": [
+      "To each QP with ibv_post_recv",
+      "To their receive CQ with ibv_poll_cq",
+      "To whichever QP sent data most recently",
+      "To the SRQ with ibv_post_srq_recv"
+    ],
+    "answer": 3,
+    "explanation": "The Receive is posted to the pool itself. Each attached QP can draw from that pool when its peer sends."
+  },
+  {
+    "prompt": "A server polls a successful receive completion from one of its pooled buffers. Which fields tell it which connection got the message and which Receive was used?",
+    "choices": [
+      "Use wr_id for the connection and byte_len for the Receive",
+      "Use qp_num for the local connection and wr_id for the posted Receive",
+      "Use src_qp for the local RC connection and opcode for the Receive",
+      "Use the CQ's identity for both"
+    ],
+    "answer": 1,
+    "explanation": "qp_num is the local QP number, and wr_id is the ID supplied by the receiver when posting the work request. Neither requires the buffer to be reserved to a connection in advance."
+  },
+  {
+    "prompt": "A shared receive queue signals IBV_EVENT_SRQ_LIMIT_REACHED. What can the server conclude from this event alone?",
+    "choices": [
+      "One peer has exceeded a per-connection quota",
+      "The completion queue is full",
+      "The posted count fell below the armed threshold",
+      "All peers have already seen RNR"
+    ],
+    "answer": 2,
+    "explanation": "The low-watermark event is about the shared pool. It can fire before the pool is empty and does not identify a peer."
+  },
+  {
+    "prompt": "A busy peer and a latency-sensitive peer use the same SRQ. The latter must have posted Receives available even if the busy peer uses every Receive it can access. Which change provides isolation?",
+    "choices": [
+      "Give the latency-sensitive peer a separate receive pool and keep it replenished",
+      "Give each QP a separate CQ but keep the same SRQ",
+      "Give both requesters unlimited RNR retries",
+      "Use disjoint wr_id ranges in the same SRQ"
+    ],
+    "answer": 0,
+    "explanation": "The busy peer cannot consume from a separate pool. CQs, work request IDs, and retry limits do not partition entries in a shared queue."
+  }
+]
