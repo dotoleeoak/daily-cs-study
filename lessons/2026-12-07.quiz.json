@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "What does a posted Receive provide to an incoming RC Send?",
+    "choices": [
+      "A destination buffer",
+      "A CQ polling thread",
+      "A requester send tag",
+      "An empty completion slot"
+    ],
+    "answer": 0,
+    "explanation": "A posted Receive supplies a destination buffer. The resulting receive completion needs its own slot in the receive CQ."
+  },
+  {
+    "prompt": "A 128-entry CQ already holds 28 results. During a poll gap, QPs A and B each generate 50 completions. How much space remains?",
+    "choices": ["28 entries", "No free entries", "50 entries", "100 entries"],
+    "answer": 1,
+    "explanation": "The two QPs add 100 entries to the existing 28, exactly filling the CQ. The following completion would overrun it if polling still has not freed a slot."
+  },
+  {
+    "prompt": "Which signal identifies a CQ overrun in the responder's asynchronous event log?",
+    "choices": [
+      "IBV_WC_RNR_RETRY_EXC_ERR",
+      "IBV_EVENT_SRQ_LIMIT_REACHED",
+      "IBV_EVENT_CQ_ERR",
+      "IBV_WC_SUCCESS"
+    ],
+    "answer": 2,
+    "explanation": "An overrun generates IBV_EVENT_CQ_ERR on the affected CQ. An RNR retry error is a requester completion status tied to receive availability."
+  },
+  {
+    "prompt": "The provider returns a larger CQ than you requested. Which capacity should determine your test burst?",
+    "choices": [
+      "The number of local QPs",
+      "The requester's send queue depth",
+      "The count originally passed to ibv_create_cq",
+      "The actual count in cq->cqe"
+    ],
+    "answer": 3,
+    "explanation": "The provider can round the CQ capacity up. A burst based on the requested count might fit in the allocated CQ."
+  },
+  {
+    "prompt": "Two QPs have separate receive queues but use the same receive CQ. What happens to their successful receive completions?",
+    "choices": [
+      "They use slots from the same CQ",
+      "They stay in their separate receive queues",
+      "They always go to separate send CQs",
+      "Only signaled Sends generate them"
+    ],
+    "answer": 0,
+    "explanation": "The receive CQ selected for each QP determines where its receive results land. The source of the receive buffers is independent."
+  },
+  {
+    "prompt": "What does a successful requester Send completion establish about the responder application?",
+    "choices": [
+      "It has polled and removed the receive completion",
+      "Its receive CQ had no backlog",
+      "The requester result alone cannot tell whether the responder application polled",
+      "It has reposted the receive buffer"
+    ],
+    "answer": 2,
+    "explanation": "The requester sees its local Send result. Retrieving the receive completion and returning the buffer are separate actions taken by the responder application."
+  }
+]
