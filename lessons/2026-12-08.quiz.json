@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "Which call retrieves and removes work completions from a CQ?",
+    "choices": [
+      "ibv_get_cq_event",
+      "ibv_req_notify_cq",
+      "ibv_poll_cq",
+      "ibv_ack_cq_events"
+    ],
+    "answer": 2,
+    "explanation": "Polling removes the entries it returns. The other calls manage wakeup events and notification requests."
+  },
+  {
+    "prompt": "What does ibv_req_notify_cq(cq, 0) request?",
+    "choices": [
+      "A one-shot notification for a new completion",
+      "A wakeup for every completion until explicitly disabled",
+      "Immediate retrieval of all queued completions",
+      "An acknowledgment for the most recent event"
+    ],
+    "answer": 0,
+    "explanation": "A notification request is one-shot. The application arms again to receive another notification."
+  },
+  {
+    "prompt": "On an unarmed CQ, an entry arrives after an empty poll but before the worker arms. What can happen if no more work completes?",
+    "choices": [
+      "The entry is discarded when the worker arms",
+      "The entry forces a CQ overrun",
+      "The arm immediately delivers an event for the queued entry",
+      "The worker sleeps with the entry still queued"
+    ],
+    "answer": 3,
+    "explanation": "Arming does not generate a notification for a completion already queued. Poll after arming to retrieve such entries before waiting."
+  },
+  {
+    "prompt": "After getting and acknowledging a CQ event, which sequence closes the gap before the next wait?",
+    "choices": [
+      "Drain, arm, then wait",
+      "Arm, drain through an empty poll, then wait",
+      "Drain, wait, then arm",
+      "Arm, wait, then drain"
+    ],
+    "answer": 1,
+    "explanation": "Arming first lets the drain catch existing work and lets new work trigger a wakeup."
+  },
+  {
+    "prompt": "A worker retrieves a CQ event and then polls zero completions. What can explain this in a healthy loop?",
+    "choices": [
+      "Acknowledging the event removed the work completion",
+      "The CQ event proves a receive queue ran out of buffers",
+      "A prior drain already retrieved the completion that triggered the event",
+      "Polling zero indicates a CQ overrun"
+    ],
+    "answer": 2,
+    "explanation": "A completion can trigger a notification and then be polled before the event is retrieved. The worker still acknowledges the event."
+  },
+  {
+    "prompt": "A channel wait times out. What observation shows that the expected Receive nevertheless completed?",
+    "choices": [
+      "Polling the CQ returns a successful Receive with the expected wr_id",
+      "The CQ capacity is larger than the burst",
+      "The channel file descriptor remains quiet",
+      "The notification request returned success"
+    ],
+    "answer": 0,
+    "explanation": "The matching work completion records the Receive's outcome. A quiet channel alone only describes the absence of a wakeup during the wait."
+  }
+]
