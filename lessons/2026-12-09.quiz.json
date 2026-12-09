@@ -1,0 +1,58 @@
+[
+  {
+    "prompt": "What does sq_sig_all = 0 let an application do?",
+    "choices": [
+      "Disable signaling for successful Receives",
+      "Choose which Send requests to signal",
+      "Disable CQ notifications on both endpoints",
+      "Choose how many entries each CQ poll returns"
+    ],
+    "answer": 1,
+    "explanation": "With sq_sig_all set to zero, the send work request's IBV_SEND_SIGNALED flag controls whether success produces a send completion."
+  },
+  {
+    "prompt": "Three unsignaled Sends precede a signaled Send on one RC QP. When its successful completion is polled, how many distinct send buffers in this batch can be reclaimed?",
+    "choices": ["Zero", "One", "Three", "Four"],
+    "answer": 3,
+    "explanation": "The completion retires the signaled Send and the three earlier Sends on the same send queue."
+  },
+  {
+    "prompt": "Two RC QPs share a send CQ. What should the worker use to decide which older Sends a successful completion retires?",
+    "choices": [
+      "The completed request's QP and its posting order within that QP",
+      "The order in which requests were posted across both QPs",
+      "The time since the previous CQ notification",
+      "The number of entries returned by the current poll"
+    ],
+    "answer": 0,
+    "explanation": "Retirement follows the posting order of the completed request's own send queue. Sharing a CQ does not combine the two send queues."
+  },
+  {
+    "prompt": "Eight ordinary Sends succeed and the receiver has eight posted Receives. Only Sends 4 and 8 are signaled. How many successful receive completions are generated?",
+    "choices": ["Two", "Four", "Eight", "Six"],
+    "answer": 2,
+    "explanation": "Each successful Send consumes one posted Receive and produces its corresponding receive completion. Signaling selects successful completions at the sending endpoint."
+  },
+  {
+    "prompt": "You signal every fourth Send, but an idle period will follow after Send 3. Which change gives you a completion to reclaim that burst?",
+    "choices": [
+      "Arm the send CQ after Send 3",
+      "Signal Send 3 as the burst's last request",
+      "Increase the send CQ capacity",
+      "Request a larger batch from ibv_poll_cq"
+    ],
+    "answer": 1,
+    "explanation": "A successful completion for the signaled last Send covers the whole burst. Arming or polling the CQ cannot create a successful completion for an unsignaled Send."
+  },
+  {
+    "prompt": "What should a worker do if it polls a failed send completion for a request that was unsignaled?",
+    "choices": [
+      "Count it as a successful batch boundary",
+      "Ignore it because the request was unsignaled",
+      "Reclaim every buffer associated with the shared CQ",
+      "Handle the failure and account for outstanding requests before recycling buffers"
+    ],
+    "answer": 3,
+    "explanation": "Selective signaling suppresses successful send completions. An unsignaled request can still generate an error completion, which calls for error handling."
+  }
+]
