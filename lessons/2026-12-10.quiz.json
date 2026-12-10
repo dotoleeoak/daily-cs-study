@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "Where does a work queue entry for an inline Send carry the payload?",
+    "choices": [
+      "In the completion queue",
+      "Inside the work queue entry",
+      "In a peer receive descriptor",
+      "Only in the original registered buffer"
+    ],
+    "answer": 1,
+    "explanation": "Posting copies the bytes into the work queue entry. The adapter can use that copy after the application overwrites the source."
+  },
+  {
+    "prompt": "When may a worker overwrite the source of a successfully posted inline Send?",
+    "choices": [
+      "After the peer polls its receive CQ",
+      "After the next signaled Send",
+      "After receiving an application reply",
+      "Immediately after posting returns success"
+    ],
+    "answer": 3,
+    "explanation": "Successful posting is sufficient for inline source reuse. The Send itself can still be outstanding."
+  },
+  {
+    "prompt": "A Send has a 20-byte header and 48 bytes of data. The QP reports 64 bytes of inline capacity. Which path can send the message as one request?",
+    "choices": [
+      "A conventional Send with registered buffers",
+      "An inline Send because 48 bytes fits",
+      "An inline Send because each entry fits",
+      "An inline Send if it is also signaled"
+    ],
+    "answer": 0,
+    "explanation": "The total payload is 68 bytes, which exceeds the QP's 64-byte inline limit. A conventional Send uses registered source buffers."
+  },
+  {
+    "prompt": "What does the peer need for an ordinary inline Send to deliver its message?",
+    "choices": [
+      "An inline flag on its Receive",
+      "A receive buffer with the sender's local key",
+      "A posted Receive",
+      "A signaled Send of its own"
+    ],
+    "answer": 2,
+    "explanation": "Inline changes where the sender stores the bytes for transmission. The peer still needs a posted Receive and gets a receive completion on success."
+  },
+  {
+    "prompt": "On a QP with sq_sig_all = 0, which flags request an inline copy and a successful send completion?",
+    "choices": [
+      "IBV_SEND_SIGNALED alone",
+      "IBV_SEND_INLINE and IBV_SEND_SIGNALED together",
+      "IBV_SEND_INLINE alone",
+      "Neither flag"
+    ],
+    "answer": 1,
+    "explanation": "The inline flag controls payload placement. The signaled flag requests a completion for a successful Send."
+  },
+  {
+    "prompt": "An inline Send delivers the original pattern after immediate scratch reuse. What does this observation establish?",
+    "choices": [
+      "Inline reduced p99 latency",
+      "The peer consumed the payload before posting returned",
+      "The QP can inline a message of any size",
+      "Immediate scratch reuse preserved the observed payload"
+    ],
+    "answer": 3,
+    "explanation": "Checking the received bytes validates payload integrity in that trial. A latency claim needs timing measurements and a comparison."
+  }
+]
