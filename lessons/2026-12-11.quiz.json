@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "You staged Send A and Send B in one extended verbs session. Which call submits them?",
+    "choices": [
+      "ibv_wr_start",
+      "ibv_wr_set_sge",
+      "ibv_wr_complete",
+      "ibv_poll_cq"
+    ],
+    "answer": 2,
+    "explanation": "The builder describes requests inside the session. A successful ibv_wr_complete submits the batch."
+  },
+  {
+    "prompt": "B fails posting validation and ibv_wr_complete returns an error. What was posted from this session?",
+    "choices": [
+      "Neither A nor B",
+      "A only",
+      "B only",
+      "Both, with a failed completion for B"
+    ],
+    "answer": 0,
+    "explanation": "An extended posting batch fails as a unit. No request from the failed session starts executing."
+  },
+  {
+    "prompt": "A legacy ibv_post_send call returns an error and bad_wr points to B, the second request. What should the caller account for?",
+    "choices": [
+      "B was posted and A was rejected",
+      "Both were discarded automatically",
+      "The receiver canceled A",
+      "A may already have been posted"
+    ],
+    "answer": 3,
+    "explanation": "The legacy call can post the prefix before the first failing request. Reposting the whole list can duplicate work."
+  },
+  {
+    "prompt": "The application notices a problem before calling ibv_wr_complete. How can it discard all requests staged in the session?",
+    "choices": [
+      "Poll the send CQ",
+      "Call ibv_wr_abort",
+      "Clear the signal flags",
+      "Call ibv_wr_start again"
+    ],
+    "answer": 1,
+    "explanation": "ibv_wr_abort ends the posting session and discards the staged requests."
+  },
+  {
+    "prompt": "ibv_wr_complete returns zero for two conventional Sends. When can the application overwrite their source buffers?",
+    "choices": [
+      "As soon as the function returns",
+      "As soon as a Receive is posted at the peer",
+      "After the corresponding requests retire",
+      "After the next builder session starts"
+    ],
+    "answer": 2,
+    "explanation": "Successful posting queues work. The source must remain valid and unchanged while the adapter may still read it."
+  },
+  {
+    "prompt": "A submitted Send later reports RNR retry exhaustion. Which phase produced that failure?",
+    "choices": [
+      "Execution after posting",
+      "Extended QP creation",
+      "Construction of the source scatter/gather entry",
+      "Posting validation for the batch"
+    ],
+    "answer": 0,
+    "explanation": "Posting can succeed even when a Send later fails because its peer lacks a posted Receive through the retry window."
+  }
+]
