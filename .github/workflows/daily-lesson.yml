@@ -2,7 +2,7 @@ name: Generate daily lesson
 
 on:
   schedule:
-    - cron: '0 23 * * *' # 08:00 in Asia/Seoul.
+    - cron: '41 23 * * *' # 08:41 in Asia/Seoul; avoid the top of the hour.
   workflow_dispatch:
 
 concurrency:
