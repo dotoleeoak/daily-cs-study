@@ -1,0 +1,57 @@
+[
+  {
+    "prompt": "A batch reads into local B and then sends from B on the same RC queue pair. Which request needs IBV_SEND_FENCE?",
+    "choices": [
+      "The Read",
+      "The Send",
+      "The peer's Receive",
+      "The peer's memory registration"
+    ],
+    "answer": 1,
+    "explanation": "The Send consumes the bytes produced by the earlier Read. Its fence delays its execution until that Read completes."
+  },
+  {
+    "prompt": "What does signaling the Read give you on a queue pair configured for selective signaling?",
+    "choices": [
+      "An automatic fence on the next Send",
+      "A receive completion on the peer",
+      "A local completion entry when the Read succeeds",
+      "An inline copy of the Read result at posting time"
+    ],
+    "answer": 2,
+    "explanation": "Signaling requests a success completion entry. Software can wait for it before posting a dependent operation, or a fenced Send can enforce the dependency within the same queue."
+  },
+  {
+    "prompt": "Why can an inline Send in the same batch return stale bytes even if the Send is fenced?",
+    "choices": [
+      "Its bytes are copied during posting",
+      "Inline Sends address the peer's Read source",
+      "A fence changes the Send length",
+      "A posted Receive discards inline payloads"
+    ],
+    "answer": 0,
+    "explanation": "Inline posting captures the source bytes before the Read in the batch executes. A fence delays Send execution but cannot change the already copied payload."
+  },
+  {
+    "prompt": "A Read into B runs on QP A, and a Send from B must run on QP B. Which sequence enforces the dependency?",
+    "choices": [
+      "Post the Read first and immediately post the Send on B",
+      "Fence the Read on A",
+      "Signal both requests and post them together",
+      "Poll a successful Read completion on A before posting the Send on B"
+    ],
+    "answer": 3,
+    "explanation": "A fence on one send queue does not wait for work on another. The successful Read completion gives software the point at which it can post the dependent Send."
+  },
+  {
+    "prompt": "One unfenced trial returns all 4,096 expected bytes. What does this establish?",
+    "choices": [
+      "Posting order always enforces the data dependency",
+      "The observed transfer matched the expected pattern",
+      "The Send always waited for a polled completion",
+      "The Send and Read took the same time"
+    ],
+    "answer": 1,
+    "explanation": "The Read may have finished soon enough in that trial. Matching bytes do not establish an ordering guarantee across other timings."
+  }
+]
