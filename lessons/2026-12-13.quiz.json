@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "Which attributes matter for Reads initiated by A and serviced by B?",
+    "choices": [
+      "A's responder depth and B's initiator depth",
+      "Both endpoints' initiator depths",
+      "A's initiator depth and B's responder depth",
+      "Both endpoints' Receive queue capacities"
+    ],
+    "answer": 2,
+    "explanation": "A tracks its outgoing requests and B provides the resources to service incoming operations."
+  },
+  {
+    "prompt": "A can post 32 Reads, has initiator depth four, and connects to a peer with responder depth eight. How many Reads can A have outstanding at once?",
+    "choices": ["Four", "Eight", "32", "64"],
+    "answer": 0,
+    "explanation": "Posted queue capacity provides room to enqueue work. A's initiator depth caps simultaneous outstanding Reads at four."
+  },
+  {
+    "prompt": "What happens to B's posted Receive when A performs a plain RDMA Read from B?",
+    "choices": [
+      "The oldest Receive is consumed",
+      "A Receive is consumed only if the Read is signaled",
+      "The newest Receive is consumed",
+      "The Receive remains posted"
+    ],
+    "answer": 3,
+    "explanation": "A plain RDMA Read obtains data from the specified registered remote memory without consuming a posted Receive."
+  },
+  {
+    "prompt": "Eight 4 KiB Reads stay outstanding and each takes 10 microseconds. What throughput does this simple model predict?",
+    "choices": [
+      "0.38 GiB/s",
+      "Approximately 3.05 GiB/s",
+      "Approximately 1.53 GiB/s",
+      "32 GiB/s"
+    ],
+    "answer": 1,
+    "explanation": "Eight Reads complete per 10 microseconds on average in this model, returning 32 KiB in that interval."
+  },
+  {
+    "prompt": "What does a live query returning max_rd_atomic = 4 on the requester establish?",
+    "choices": [
+      "Exactly four Reads were outstanding during the query",
+      "The peer has four Receives posted",
+      "The requester is configured to have up to four Read or atomic operations outstanding",
+      "The application has posted exactly four work requests"
+    ],
+    "answer": 2,
+    "explanation": "The attribute describes the configured initiator limit. Measuring activity requires runtime observations."
+  }
+]
