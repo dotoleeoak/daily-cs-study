@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "A reads from B. Which access flag does A's destination MR need?",
+    "choices": [
+      "IBV_ACCESS_REMOTE_READ",
+      "IBV_ACCESS_LOCAL_WRITE",
+      "IBV_ACCESS_REMOTE_WRITE",
+      "IBV_ACCESS_REMOTE_ATOMIC"
+    ],
+    "answer": 1,
+    "explanation": "A's adapter writes the returned bytes into local memory."
+  },
+  {
+    "prompt": "Which key belongs in the requester's destination scatter/gather entry?",
+    "choices": [
+      "The source MR's lkey",
+      "The destination MR's rkey",
+      "The source MR's rkey",
+      "The destination MR's lkey"
+    ],
+    "answer": 3,
+    "explanation": "The entry describes local memory. The remote address and rkey identify the responder's source."
+  },
+  {
+    "prompt": "What is the largest starting offset for a 1,024-byte Read from a 4,096-byte region?",
+    "choices": ["3,072 bytes", "3,073 bytes", "4,095 bytes", "4,096 bytes"],
+    "answer": 0,
+    "explanation": "Subtract 1,024 from 4,096. The transfer covers offsets 3,072 through 4,095."
+  },
+  {
+    "prompt": "B's QP allows remote Reads, but the source MR was registered with zero access flags. What fixes the missing permission?",
+    "choices": [
+      "Increase A's initiator depth",
+      "Post a Receive on B",
+      "Register B's source with IBV_ACCESS_REMOTE_READ and advertise its rkey",
+      "Grant remote write access on A"
+    ],
+    "answer": 2,
+    "explanation": "The responder QP and source MR must both allow remote Reads. A must use the rkey from the registration that grants access."
+  },
+  {
+    "prompt": "Posting a signaled RDMA Read returns zero. What has happened?",
+    "choices": [
+      "B validated the rkey",
+      "The local provider accepted the request",
+      "The destination contains the returned data",
+      "The responder checked the source bounds"
+    ],
+    "answer": 1,
+    "explanation": "The post accepted the work for processing. Check the matching completion before using the destination."
+  },
+  {
+    "prompt": "A Read reports a remote access error after B registers a new source buffer. What should you check first?",
+    "choices": [
+      "Receive queue depths",
+      "Inline size limits",
+      "Completion queue sizes",
+      "The remote address, length, and rkey against B's current MR"
+    ],
+    "answer": 3,
+    "explanation": "The requester may have a stale address or rkey. Verify both and make sure the full Read fits inside the current registration."
+  }
+]
