@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "An ordinary MR uses virtual base 0x200000. What remote address selects byte offset 0x400?",
+    "choices": ["0x400", "0x200400", "0x1ffc00", "0x200000"],
+    "answer": 1,
+    "explanation": "Add the byte offset to the registered base. The rkey identifies the registration used to interpret that address."
+  },
+  {
+    "prompt": "A responder registers the same buffer with ibv_reg_mr_iova and an hca_va of zero. What remote address selects offset 0x400?",
+    "choices": [
+      "The original pointer",
+      "The original pointer plus 0x400",
+      "0x0",
+      "0x400"
+    ],
+    "answer": 3,
+    "explanation": "With a base of zero, the remote address equals the byte offset within the MR."
+  },
+  {
+    "prompt": "Which Read fits inside a 4,096-byte zero-based MR?",
+    "choices": [
+      "1,024 bytes at remote address 3,072",
+      "1,024 bytes at remote address 3,073",
+      "2 bytes at remote address 4,095",
+      "1 byte at remote address 4,096"
+    ],
+    "answer": 0,
+    "explanation": "The first transfer covers offsets 3,072 through 4,095 inclusive. The other transfers reach offset 4,096, outside the MR."
+  },
+  {
+    "prompt": "What address does the responder's CPU use to initialize a buffer registered with an RDMA base of zero?",
+    "choices": [
+      "Address zero",
+      "The rkey interpreted as a pointer",
+      "Its original buffer pointer",
+      "The requester's destination address"
+    ],
+    "answer": 2,
+    "explanation": "The zero base determines the address convention used through the RDMA registration. The CPU continues to use its ordinary virtual pointer."
+  },
+  {
+    "prompt": "The responder uses a zero-based source MR. The requester uses an ordinary destination MR. What belongs in the requester's local scatter/gather address field?",
+    "choices": [
+      "The responder's RDMA base",
+      "The requester's destination virtual address",
+      "The offset in the responder's MR",
+      "The responder's virtual address"
+    ],
+    "answer": 1,
+    "explanation": "The destination address is interpreted using the local registration and lkey. The remote address convention applies to the source."
+  },
+  {
+    "prompt": "A Read posts successfully and later completes with IBV_WC_REM_ACCESS_ERR. What can you conclude from the status alone?",
+    "choices": [
+      "The responder definitely advertised a CPU pointer for a zero-based MR",
+      "The destination buffer definitely lacks local write access",
+      "Posting guaranteed that the responder validated the range",
+      "A remote access check failed, and the exact cause needs investigation"
+    ],
+    "answer": 3,
+    "explanation": "Posting reports local acceptance. The remote error could arise from an invalid range, stale rkey, or missing remote access permission."
+  }
+]
