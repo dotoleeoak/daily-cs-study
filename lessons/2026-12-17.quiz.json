@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "Who observes the successful completion of a signaled RDMA Read?",
+    "choices": [
+      "The responder on its receive CQ",
+      "The requester on its send CQ",
+      "Both endpoints on their receive CQs",
+      "The responder on its send CQ"
+    ],
+    "answer": 1,
+    "explanation": "The requester posts the Read on its send queue and polls the associated completion queue. The responder does not consume a receive work request for the Read."
+  },
+  {
+    "prompt": "The server overwrites a staging slot before the client posts a Read, keeping the MR and address unchanged. What can happen?",
+    "choices": [
+      "The Read must report a stale rkey",
+      "The Read must wait for a new descriptor",
+      "The Read must return the original bytes",
+      "The Read can succeed and return the newer bytes"
+    ],
+    "answer": 3,
+    "explanation": "The registered range and key still grant access to the slot. A successful Read does not verify which application reply occupies it."
+  },
+  {
+    "prompt": "A client issued three Reads for a single reply. When should it send the release in this protocol?",
+    "choices": [
+      "After all three succeed and it will issue no further Reads for the reply",
+      "Immediately after posting the third Read",
+      "After the first successful completion",
+      "As soon as it receives the descriptor"
+    ],
+    "answer": 0,
+    "explanation": "Release gives the server permission to overwrite the source. All Reads that need the old bytes must have completed successfully before the client releases it."
+  },
+  {
+    "prompt": "Reply 42 now occupies the slot that held reply 41. The server receives another release for reply 41. What should it do?",
+    "choices": [
+      "Free the slot because its address matches",
+      "Treat the message as a release for reply 42",
+      "Keep the slot assigned to reply 42",
+      "Free the slot if the rkey has not changed"
+    ],
+    "answer": 2,
+    "explanation": "The release has to match the current reply ID and client. Reusing the address or rkey does not make a release for an old reply valid."
+  },
+  {
+    "prompt": "What does the server's completion for its descriptor Send establish about the client's Read?",
+    "choices": [
+      "The client has already completed it",
+      "The completion reports the descriptor Send, with no Read completion information",
+      "The client has posted the Read",
+      "The client has sent its release"
+    ],
+    "answer": 1,
+    "explanation": "The descriptor Send and the client's Read are separate work requests. The server waits for a matching release before recycling the slot."
+  },
+  {
+    "prompt": "What changes when the server accepts a release while leaving the MR registered?",
+    "choices": [
+      "The remote address becomes zero",
+      "The device invalidates the rkey",
+      "The client's local MR is deregistered",
+      "The slot becomes available for reuse in the server's protocol"
+    ],
+    "answer": 3,
+    "explanation": "A release is a software message that ends the reply's lifetime. It does not change the RDMA device's access checks for the MR."
+  }
+]
