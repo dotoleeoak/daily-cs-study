@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "When does the server return a slot to its free list in this protocol?",
+    "choices": [
+      "When it posts the descriptor Send",
+      "When it accepts the matching release",
+      "When the client posts the first Read",
+      "When the client polls the final Read completion"
+    ],
+    "answer": 1,
+    "explanation": "The server accepts a release for that reply after the client has finished its Reads. The requester observes the Read completion locally."
+  },
+  {
+    "prompt": "Eight slots stay busy and each reply holds one for a mean of 200 µs. About how many slots recycle per second?",
+    "choices": ["4,000", "20,000", "40,000", "160,000"],
+    "answer": 2,
+    "explanation": "Divide eight occupied slots by 0.0002 seconds per reply to get about 40,000 replies per second."
+  },
+  {
+    "prompt": "What can happen when the client batches releases while individual Read times stay flat?",
+    "choices": [
+      "Slots can stay occupied longer and limit reply throughput",
+      "The remote addresses change with each batch",
+      "Every slot becomes free at its Read completion",
+      "The server automatically gains extra registered slots"
+    ],
+    "answer": 0,
+    "explanation": "Waiting to send releases extends the time the server holds each slot. Slot turnover can drop even with the same Read times."
+  },
+  {
+    "prompt": "Which observation most directly shows that the server is making replies wait for slots?",
+    "choices": [
+      "Every Read completion indicates success",
+      "A single sample shows zero free slots with no backlog",
+      "The completion queue is empty",
+      "Replies are queued while the free slot count stays at zero"
+    ],
+    "answer": 3,
+    "explanation": "The occupied pool becomes a bottleneck when replies are ready to use slots and must wait for one to return."
+  },
+  {
+    "prompt": "Which interval should you measure to estimate throughput from slot turnover?",
+    "choices": [
+      "From the first Read post to its completion",
+      "From slot reservation to matching release acceptance",
+      "From descriptor posting to local Send completion",
+      "From release posting to local Send completion"
+    ],
+    "answer": 1,
+    "explanation": "The slot is unavailable for the whole interval from reservation until the server accepts the release. Read and Send timings cover only parts of that interval."
+  }
+]
