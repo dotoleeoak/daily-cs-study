@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "A client has a grant of four and four outstanding requests. One local Send completes successfully. How many credits are available?",
+    "choices": ["One", "Two", "Zero", "Four"],
+    "answer": 2,
+    "explanation": "The Send completion retires transport work. The matching application reply returns the credit in this protocol."
+  },
+  {
+    "prompt": "With all four credits in use, the client handles the reply for request 3 while request 1 is still pending. What can it do?",
+    "choices": [
+      "Post one new request",
+      "Post four new requests",
+      "Post only after request 1 finishes",
+      "Increase the negotiated grant by one"
+    ],
+    "answer": 0,
+    "explanation": "Matching reply 3 removes that request from the outstanding set and makes room for one new request."
+  },
+  {
+    "prompt": "What can happen when the client has an available credit but the server has no posted Receive for its Send?",
+    "choices": [
+      "The NIC allocates a server application slot",
+      "The Send can encounter RNR",
+      "The server uses the request ID as a receive buffer address",
+      "The client automatically receives another credit"
+    ],
+    "answer": 1,
+    "explanation": "The application grant and the peer's posted Receives are separate budgets. Ordinary Send needs a Receive to deliver the message."
+  },
+  {
+    "prompt": "Request 5 is queued locally while the first four requests are outstanding. Which trace supports that the credit window held it back?",
+    "choices": [
+      "Request 5 was posted before any replies",
+      "The server saw request 5 before its Send completion",
+      "Request 5 completed with RNR retry exhaustion",
+      "Request 5 was posted only after a matching reply freed a credit"
+    ],
+    "answer": 3,
+    "explanation": "The post event follows the application event that opened the window. Before then, request 5 was waiting in the dispatcher."
+  },
+  {
+    "prompt": "What does the gated reply test establish if the fifth request posts when one matching reply is handled?",
+    "choices": [
+      "The production backend is slow",
+      "Four is the optimal window size",
+      "Admission follows the credit window in this test",
+      "The server Receive queue was exhausted"
+    ],
+    "answer": 2,
+    "explanation": "The gate makes the application wait observable. The test does not identify where a production workload spends time or establish an optimal grant."
+  }
+]
