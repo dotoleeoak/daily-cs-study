@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "Which interval measures how long a credit is occupied in the lesson's protocol?",
+    "choices": [
+      "Enqueue to submission",
+      "Submission to matching reply handling",
+      "Submission to local Send completion",
+      "Server disk submission to disk completion"
+    ],
+    "answer": 1,
+    "explanation": "The client counts the request against its grant from submission until it handles the matching application reply."
+  },
+  {
+    "prompt": "What request rate delivers 512 MiB/s with 64 KiB of payload per completed request?",
+    "choices": [
+      "512 requests/s",
+      "1,024 requests/s",
+      "8,192 requests/s",
+      "32,768 requests/s"
+    ],
+    "answer": 2,
+    "explanation": "512 MiB/s is 524,288 KiB/s. Dividing by 64 KiB per request gives 8,192 requests/s."
+  },
+  {
+    "prompt": "A target of 12,000 requests/s requires a mean credit lifetime of 0.75 ms in your estimate. What is the minimum grant implied by those values?",
+    "choices": ["9 credits", "8 credits", "12 credits", "16 credits"],
+    "answer": 0,
+    "explanation": "12,000 times 0.00075 is nine outstanding requests on average. The grant must be at least nine, and may need to be higher if occupancy varies."
+  },
+  {
+    "prompt": "Which latency statistic belongs in Little's law for estimating average request occupancy?",
+    "choices": [
+      "Minimum request lifetime",
+      "Median request lifetime",
+      "p99 request lifetime",
+      "Mean request lifetime"
+    ],
+    "answer": 3,
+    "explanation": "The relationship uses the mean time spent inside the same boundary used to count outstanding work."
+  },
+  {
+    "prompt": "The dispatcher frequently has free credits and no requests ready. What should you inspect first?",
+    "choices": [
+      "The NIC's maximum link rate",
+      "How the workload supplies requests",
+      "The maximum server credit grant",
+      "How many completions fit in a poll batch"
+    ],
+    "answer": 1,
+    "explanation": "During these gaps the dispatcher has room to submit. More credits cannot fill the window unless the workload supplies more requests."
+  },
+  {
+    "prompt": "A larger grant barely increases throughput and raises mean request lifetime. What does this result support?",
+    "choices": [
+      "The backend disk is proven saturated",
+      "The connection needs more posted Receives",
+      "More work stays outstanding with little throughput gain",
+      "The application p99 objective is met"
+    ],
+    "answer": 2,
+    "explanation": "In steady state, nearly the same completion rate multiplied by a longer mean lifetime implies more outstanding work. The result alone cannot locate a bottleneck or establish p99."
+  }
+]
