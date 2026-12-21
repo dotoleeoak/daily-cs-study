@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "What does a second native NVMe path to a shared namespace provide?",
+    "choices": [
+      "A second copy of every block",
+      "Another route to the same namespace",
+      "Another OSD replica",
+      "A second namespace with its own capacity"
+    ],
+    "answer": 1,
+    "explanation": "The controllers provide separate routes to the same namespace. Native multipath combines the routes beneath one block device."
+  },
+  {
+    "prompt": "A is optimized and active with six I/Os. B is non-optimized and active with two I/Os. Which path does queue-depth prefer?",
+    "choices": [
+      "B because it has fewer active I/Os",
+      "Both because each is connected",
+      "Whichever was idle most recently",
+      "A because ANA preference comes first"
+    ],
+    "answer": 3,
+    "explanation": "Linux prefers a usable optimized path over a non-optimized path. The active I/O count chooses among usable optimized paths."
+  },
+  {
+    "prompt": "Both paths are usable and optimized. A has six active I/Os and B has two. What does queue-depth prefer at this instant?",
+    "choices": [
+      "B",
+      "A",
+      "The lowest numbered namespace",
+      "The path that was used last"
+    ],
+    "answer": 0,
+    "explanation": "Queue-depth compares active I/Os on the controllers and favors the smaller count when both paths are optimized."
+  },
+  {
+    "prompt": "Both paths are usable and optimized. Round-robin last picked B. What determines the next selection?",
+    "choices": [
+      "The maximum queue capacity",
+      "The active I/O count",
+      "The next turn in the path rotation",
+      "The size of the next read"
+    ],
+    "answer": 2,
+    "explanation": "Round-robin rotates through paths. With two eligible paths, A follows B even if A currently has more requests in flight."
+  },
+  {
+    "prompt": "What can aggregate namespace throughput tell you about how much traffic went through each controller?",
+    "choices": [
+      "Both controllers carried exactly half",
+      "It gives the combined rate only",
+      "The controller with fewer active I/Os carried less traffic",
+      "All bytes used the path listed first"
+    ],
+    "answer": 1,
+    "explanation": "The namespace device combines traffic across paths. Use per-controller observations over the same interval to see how the workload was distributed."
+  },
+  {
+    "prompt": "Both paths stay optimized under queue-depth, but A finishes more reads than B. What conclusion is justified?",
+    "choices": [
+      "Failover will be instantaneous",
+      "The namespace contains two copies",
+      "The host must be using round-robin",
+      "Unequal read counts are compatible with queue-depth"
+    ],
+    "answer": 3,
+    "explanation": "A controller with faster completions can have a lower active count and receive more work. The counts alone do not establish why the paths differed."
+  }
+]
