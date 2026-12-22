@@ -1,0 +1,57 @@
+[
+  {
+    "prompt": "What does an ANA group descriptor in one controller's log report?",
+    "choices": [
+      "The Linux queue capacity for the controller",
+      "The number of replicas for each namespace",
+      "The group's access state through that controller",
+      "The average latency across all paths"
+    ],
+    "answer": 2,
+    "explanation": "The descriptor reports a state for the group's namespaces as accessed through the controller whose log you read."
+  },
+  {
+    "prompt": "A controller is live. What should you check to see whether it offers optimized access to namespace 7?",
+    "choices": [
+      "The state of the ANA group containing namespace 7 in that controller's log",
+      "Whether the controller number is 7",
+      "The number of I/O queues on the controller",
+      "Whether another namespace is optimized through that controller"
+    ],
+    "answer": 0,
+    "explanation": "A live connection can expose groups with different ANA states. Find the descriptor containing the namespace ID and read its state."
+  },
+  {
+    "prompt": "Namespace 1 is optimized on A and non-optimized on B. Namespace 2 reports the reverse. Both paths are usable. Which paths does Linux prefer?",
+    "choices": [
+      "A for both namespaces",
+      "B for both namespaces",
+      "B for namespace 1 and A for namespace 2",
+      "A for namespace 1 and B for namespace 2"
+    ],
+    "answer": 3,
+    "explanation": "Linux prefers an optimized path for each namespace. The preferred controller can differ between namespaces in the same subsystem."
+  },
+  {
+    "prompt": "You need to match namespace IDs to ANA descriptors. How should you invoke nvme ana-log?",
+    "choices": [
+      "Run it once for the entire OSS using any controller",
+      "Read each relevant controller's full log without --groups",
+      "Pass --groups to include only descriptors with namespace IDs",
+      "Read only the log from the busiest controller"
+    ],
+    "answer": 1,
+    "explanation": "Read the full ANA log from each relevant controller. The groups-only option omits namespace ID lists."
+  },
+  {
+    "prompt": "An ANA log reports that B is optimized for an OST's namespace. What can you conclude from that log alone?",
+    "choices": [
+      "Every read went through B",
+      "B had lower measured latency than A",
+      "B advertised optimized access for that namespace when sampled",
+      "The next failover will complete immediately"
+    ],
+    "answer": 2,
+    "explanation": "The ANA log reports advertised access state. It provides no traffic counts, latency measurements, or observed failover duration."
+  }
+]
