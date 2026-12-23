@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "One NVMe/TCP path is reconnecting and another is usable. What can Linux do with a new read?",
+    "choices": [
+      "Send it through the usable path",
+      "Wait for both paths to reconnect",
+      "Wait for both controller-loss timers",
+      "Fail it immediately"
+    ],
+    "answer": 0,
+    "explanation": "Linux can choose a usable path even while another controller is recovering."
+  },
+  {
+    "prompt": "Neither path is usable. A reaches fast fail while B remains eligible for waiting. What can happen to a queued read?",
+    "choices": [
+      "It must succeed",
+      "It can remain queued",
+      "It must fail at A's deadline",
+      "It must be sent to A"
+    ],
+    "answer": 1,
+    "explanation": "The decision considers the namespace's paths. B can still justify waiting."
+  },
+  {
+    "prompt": "A starts reconnecting at second 2 and B at second 7. Both have a 10-second fast-fail timeout. Neither recovers. Around when have both reached fast fail?",
+    "choices": ["Second 10", "Second 12", "Second 17", "Second 20"],
+    "answer": 2,
+    "explanation": "Each controller has its own clock. A reaches the deadline around second 12 and B around second 17."
+  },
+  {
+    "prompt": "What governs when Linux gives up reconnecting an NVMe/TCP controller whose recovery keeps failing?",
+    "choices": [
+      "The ANA group ID",
+      "The reconnect delay alone",
+      "The fast I/O fail timeout",
+      "The controller-loss timeout"
+    ],
+    "answer": 3,
+    "explanation": "Controller loss governs the reconnect budget. Fast fail governs how long a recovering controller can keep I/O waiting."
+  },
+  {
+    "prompt": "The OSS logs block errors and then more reconnect attempts. Which interpretation fits this timeline?",
+    "choices": [
+      "I/O could have failed while controller recovery continued",
+      "Every error reached the Lustre client immediately",
+      "The first block error identifies the exact start of the outage",
+      "Every failed read had already reached the array"
+    ],
+    "answer": 0,
+    "explanation": "Fast fail can end the I/O wait before controller recovery ends. The log sequence alone cannot establish the history of each request."
+  }
+]
