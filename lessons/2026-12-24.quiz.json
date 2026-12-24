@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "Where does Linux resubmit a bio taken from an eligible failed NVMe multipath request?",
+    "choices": [
+      "The original controller queue",
+      "The namespace head",
+      "The remote target's admin queue",
+      "The Lustre client page cache"
+    ],
+    "answer": 1,
+    "explanation": "Resubmitting at the namespace head lets native NVMe multipath select a usable path again."
+  },
+  {
+    "prompt": "What does controller B receive when it serves a read that failed over from A?",
+    "choices": [
+      "A's live submission queue entry",
+      "A's completion queue entry",
+      "A separate read command",
+      "Only an ANA state query"
+    ],
+    "answer": 2,
+    "explanation": "A's command belongs to A. Resubmitting the block I/O through B results in a separate command."
+  },
+  {
+    "prompt": "A read first issues at 0 ms, requeues at 800 ms, issues on B at 803 ms, and completes at 805 ms. How long did it take from first issue to completion?",
+    "choices": ["805 ms", "800 ms", "5 ms", "2 ms"],
+    "answer": 0,
+    "explanation": "Use the first issue and final completion timestamps. The 2 ms on B accounts for only the last part of the interval."
+  },
+  {
+    "prompt": "A quiet trace shows only a read issue on B followed by successful completion. What does that establish?",
+    "choices": [
+      "A timed out",
+      "The controller-loss budget expired",
+      "The read was first sent to A",
+      "B served the observed read"
+    ],
+    "answer": 3,
+    "explanation": "The trace shows activity on B. Evidence of the earlier issue and subsequent path change is needed to attribute that read to failover."
+  },
+  {
+    "prompt": "What distinguishes a same-controller retry from multipath failover?",
+    "choices": [
+      "A same-controller retry requires two usable paths",
+      "Multipath failover returns the bios to the namespace head for path selection",
+      "A same-controller retry always completes immediately",
+      "Multipath failover requires the application to issue a new read"
+    ],
+    "answer": 1,
+    "explanation": "A same-controller retry keeps the request on that controller. Failover re-enters path selection at the head."
+  },
+  {
+    "prompt": "Why can an outstanding read stall on A while new reads succeed on B?",
+    "choices": [
+      "B can only serve reads from a different namespace",
+      "ANA prevents any reads from completing during recovery",
+      "Linux may still be waiting to detect and handle the failure of the command on A",
+      "Every read must finish on both controllers"
+    ],
+    "answer": 2,
+    "explanation": "Path selection can send new I/O through B while failure handling for a command already issued to A is still pending."
+  }
+]
