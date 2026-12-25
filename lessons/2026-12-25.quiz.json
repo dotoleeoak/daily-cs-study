@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "What scope does Linux native NVMe queue-depth policy use for its active request count?",
+    "choices": [
+      "One namespace head",
+      "One controller",
+      "One Lustre OST",
+      "The whole storage array"
+    ],
+    "answer": 1,
+    "explanation": "Linux compares controller-level active counts when choosing among eligible optimized paths. Counted requests from multiple namespaces can contribute to the same controller's value."
+  },
+  {
+    "prompt": "Two usable optimized paths run through A and B. The OST has 2 active requests on A and 4 on B. Another namespace has 5 on A and none on B. Which path does queue-depth favor?",
+    "choices": [
+      "A because the OST has fewer requests there",
+      "A because it has more combined traffic",
+      "B because its controller has 4 active requests versus 7 on A",
+      "Neither because it requires equal request counts"
+    ],
+    "answer": 2,
+    "explanation": "Add the active requests across the namespaces on each controller. A has 7 and B has 4."
+  },
+  {
+    "prompt": "A is usable and optimized with seven active requests. B is usable and non-optimized with one. Which path does queue-depth favor for this namespace?",
+    "choices": [
+      "A, because optimized access takes precedence",
+      "B, because its count is lower",
+      "B, because fewer requests mean more capacity",
+      "Both equally"
+    ],
+    "answer": 0,
+    "explanation": "Linux prefers a usable optimized path over a usable non-optimized path. The request counts do not override that ANA preference."
+  },
+  {
+    "prompt": "Both controllers have the same configured queue capacity. What does that tell you about their current active counts?",
+    "choices": [
+      "The counts must be equal",
+      "Both counts must be zero",
+      "Each count equals the configured capacity",
+      "The counts can differ as requests start and finish"
+    ],
+    "answer": 3,
+    "explanation": "Queue capacity is a limit. The active count reflects current work, which changes over time."
+  },
+  {
+    "prompt": "What can a higher total number of read issues on B over 15 seconds establish by itself?",
+    "choices": [
+      "B had more read issues during the interval",
+      "B always had more active reads than A",
+      "B was faster on every read",
+      "Every read originally selected A and failed over"
+    ],
+    "answer": 0,
+    "explanation": "Issue totals measure submissions during the capture. Outstanding work depends on the timing of both starts and finishes."
+  },
+  {
+    "prompt": "Work on a second namespace finishes, making A less busy than B. What happens to an OST read already issued through healthy B?",
+    "choices": [
+      "Linux moves it immediately to A",
+      "It can finish through B while new reads favor A",
+      "Linux issues a duplicate through A",
+      "It waits until A becomes busy again"
+    ],
+    "answer": 1,
+    "explanation": "A change in active counts influences fresh path selection. It does not move an already issued command off a healthy path."
+  }
+]
