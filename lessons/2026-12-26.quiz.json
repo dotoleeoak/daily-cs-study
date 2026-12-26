@@ -1,0 +1,57 @@
+[
+  {
+    "prompt": "Two controllers expose NSID 7 in the same subsystem. What do the two paths represent?",
+    "choices": [
+      "Two replicas maintained by Linux",
+      "Two routes to the same namespace",
+      "Two partitions of the namespace",
+      "Two separate subsystems"
+    ],
+    "answer": 1,
+    "explanation": "A namespace can be accessible through multiple controllers in its subsystem. Native multipath gives the storage stack a namespace head that can use those paths."
+  },
+  {
+    "prompt": "Two hosts report NSID 7 under different subsystem NQNs. What can you infer from the equal numbers alone?",
+    "choices": [
+      "The namespaces share a controller",
+      "The namespace UUIDs match",
+      "Both paths are optimized",
+      "Each subsystem has a namespace with that number"
+    ],
+    "answer": 3,
+    "explanation": "The NSID is scoped to its subsystem. Equal NSIDs across different subsystem NQNs do not establish shared identity."
+  },
+  {
+    "prompt": "The subsystem NQN and NSID match the old inventory, but the namespace UUID differs. What should you do?",
+    "choices": [
+      "Reconcile the current mapping against the target inventory",
+      "Trust the old entry if capacity matches",
+      "Assume a path changed ANA state",
+      "Use the previous Linux device name in the trace filter"
+    ],
+    "answer": 0,
+    "explanation": "An NSID can be reused. The UUID discrepancy calls for checking the current provisioning record before relying on the old mapping."
+  },
+  {
+    "prompt": "Which command reads the actual namespace ID for a Linux NVMe namespace device?",
+    "choices": [
+      "lsblk -o SIZE",
+      "nvme list-subsys",
+      "nvme get-ns-id",
+      "nvme ns-descs"
+    ],
+    "answer": 2,
+    "explanation": "nvme get-ns-id reports the namespace ID associated with the block device. The suffix in its Linux device name can differ from the NSID."
+  },
+  {
+    "prompt": "The namespace UUID matches the provisioning record. Which additional question still requires separate evidence?",
+    "choices": [
+      "Which namespace UUID was recorded",
+      "Whether the UUID values agree",
+      "Whether the target supplied a UUID",
+      "Which controller handled a particular read"
+    ],
+    "answer": 3,
+    "explanation": "A namespace UUID identifies the namespace. Per-path I/O observations are needed to tell which controller handled a particular read."
+  }
+]
