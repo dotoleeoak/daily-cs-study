@@ -1,0 +1,68 @@
+[
+  {
+    "prompt": "With an enabled volatile write cache, what can be true after an ordinary NVMe Write completes successfully?",
+    "choices": [
+      "The data may still depend on power",
+      "The data must already survive power loss",
+      "Every older write is durable",
+      "The namespace has lost its cached data"
+    ],
+    "answer": 0,
+    "explanation": "An ordinary Write can complete while its data remains in volatile cache. Persistence can be requested through Flush or FUA."
+  },
+  {
+    "prompt": "An ordinary Write A completes. An FUA Write B then completes successfully. What does B's FUA guarantee?",
+    "choices": [
+      "A alone is durable",
+      "A and B are both durable",
+      "B is durable",
+      "The entire controller cache is empty"
+    ],
+    "answer": 2,
+    "explanation": "FUA applies to the flagged write. A may still be in the volatile cache."
+  },
+  {
+    "prompt": "B is a commit record for A. When should the host issue B if it uses Flush to make A durable?",
+    "choices": [
+      "While A is still outstanding",
+      "As soon as A completes",
+      "As soon as the Flush is submitted",
+      "After a Flush issued following A's completion succeeds"
+    ],
+    "answer": 3,
+    "explanation": "Wait for A to complete before issuing the Flush. Waiting for the Flush to succeed makes A durable before B can persist."
+  },
+  {
+    "prompt": "What does REQ_PREFLUSH on a Linux block write request?",
+    "choices": [
+      "A cache flush after this write",
+      "Persistence of earlier completed writes before this write starts",
+      "A read from nonvolatile media",
+      "Persistence of this write without ordering earlier writes"
+    ],
+    "answer": 1,
+    "explanation": "REQ_PREFLUSH applies before the associated write. REQ_FUA controls the persistence guarantee at that write's completion."
+  },
+  {
+    "prompt": "What can you conclude from an nvme_setup_cmd trace entry for an NVMe Flush?",
+    "choices": [
+      "The controller reported success",
+      "The filesystem committed a particular file",
+      "The host prepared a Flush command",
+      "A laboratory power-loss test passed"
+    ],
+    "answer": 2,
+    "explanation": "A setup event describes command preparation. It does not report completion or confirm persistence."
+  },
+  {
+    "prompt": "A trace shows Flush activity in a fio run with fsync=0. What is a plausible explanation?",
+    "choices": [
+      "The filesystem or other server I/O triggered a flush",
+      "Every buffered write has FUA",
+      "A Flush cannot run without a client fsync",
+      "Flush must be a read operation"
+    ],
+    "answer": 0,
+    "explanation": "The fio setting controls explicit fsync calls by that job. Filesystem commits or other activity can still produce Flush commands."
+  }
+]
