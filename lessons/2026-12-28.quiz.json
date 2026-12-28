@@ -1,0 +1,57 @@
+[
+  {
+    "prompt": "Which sequence completes a durable same-directory replacement on local ext4?",
+    "choices": [
+      "Rename, then sync only the file",
+      "Sync the directory, then rename",
+      "Sync the temporary file, rename it, then sync the directory",
+      "Rename, then reopen the destination"
+    ],
+    "answer": 2,
+    "explanation": "File sync persists the contents before publication. Directory sync persists the final name-to-file mapping."
+  },
+  {
+    "prompt": "What does a reader opening the destination immediately after successful rename see?",
+    "choices": [
+      "The new file",
+      "A missing destination until directory sync",
+      "The old file until directory sync",
+      "A mixture of old and new bytes"
+    ],
+    "answer": 0,
+    "explanation": "Rename publishes the new mapping for fresh lookups. Existing readers can still use descriptors for the old file."
+  },
+  {
+    "prompt": "The rename succeeds but directory sync fails. What should the updater report?",
+    "choices": [
+      "The replacement was rolled back",
+      "The destination is missing",
+      "The replacement is durable",
+      "The replacement may be visible and durability is unconfirmed"
+    ],
+    "answer": 3,
+    "explanation": "A successful rename publishes the replacement. A failed directory sync leaves crash durability unconfirmed."
+  },
+  {
+    "prompt": "Why call output.flush() before os.fsync() in the Python example?",
+    "choices": [
+      "To sync the directory",
+      "To pass buffered Python output to the kernel",
+      "To rename the temporary file",
+      "To close the file descriptor"
+    ],
+    "answer": 1,
+    "explanation": "Python's flush writes buffered output to the kernel before the kernel syncs the file."
+  },
+  {
+    "prompt": "What can the illustrative syscall trace verify?",
+    "choices": [
+      "The exact NVMe commands sent",
+      "The recovered file after power loss",
+      "The order and return values of the calls",
+      "The durability guarantees of a Lustre mount"
+    ],
+    "answer": 2,
+    "explanation": "The trace shows host syscall activity. Recovery and remote filesystem behavior require separate evidence."
+  }
+]
