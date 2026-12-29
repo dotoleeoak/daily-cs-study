@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "A process opened inventory.json before a temporary file was renamed over it. What does a read on the original descriptor access?",
+    "choices": [
+      "The replacement inode",
+      "The original inode",
+      "Whichever inode was synced most recently",
+      "The directory containing the file"
+    ],
+    "answer": 1,
+    "explanation": "The original open file description still refers to the old file. The replacement affects subsequent pathname lookups."
+  },
+  {
+    "prompt": "After replacement, stat on the old file descriptor reports a link count of zero. What does that count describe?",
+    "choices": [
+      "The number of readers left",
+      "The number of allocated blocks",
+      "The number of directory names linked to that inode",
+      "The number of directories on the mount"
+    ],
+    "answer": 2,
+    "explanation": "The link count counts hard links. An open descriptor is an independent reference and can keep the file alive at link count zero."
+  },
+  {
+    "prompt": "Which stat fields identify whether a live descriptor and the current pathname resolve to the same inode?",
+    "choices": [
+      "Device and inode",
+      "Filename and size",
+      "Block count and link count",
+      "Owner and mode"
+    ],
+    "answer": 0,
+    "explanation": "Inode numbers are local to a filesystem. Compare the device and inode together, following the procfs descriptor link to the underlying file."
+  },
+  {
+    "prompt": "GNU stat reports 24 blocks and a block unit of 512 bytes for an unlinked but open file. How much allocation does stat report?",
+    "choices": ["24 bytes", "512 bytes", "24 KiB", "12 KiB"],
+    "answer": 3,
+    "explanation": "Multiply 24 by 512 bytes to get 12,288 bytes, or 12 KiB. This reports the file's allocation and does not measure a change in filesystem free space."
+  },
+  {
+    "prompt": "A second hard link still names the old inode. What happens when the reader closes its last descriptor to it?",
+    "choices": [
+      "The replacement is undone",
+      "The old file remains accessible through the second name",
+      "The second name switches to the new inode",
+      "The old inode immediately loses its blocks"
+    ],
+    "answer": 1,
+    "explanation": "Closing a descriptor releases an open reference. The remaining directory link still names the old inode."
+  },
+  {
+    "prompt": "Two processes have the old file open and its link count is zero. What can you infer after one process closes its descriptor?",
+    "choices": [
+      "The other descriptor now points to the replacement",
+      "The old file's blocks have all been reclaimed",
+      "The other descriptor still keeps the old file alive",
+      "The link count increases to one"
+    ],
+    "answer": 2,
+    "explanation": "The remaining process still has an open reference to the old file. Closing one descriptor does not change the other process's reference or add a hard link."
+  }
+]
