@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "What does a successful read of 16 bytes entirely inside a file hole return?",
+    "choices": [
+      "An EOF indication",
+      "16 bytes with value zero",
+      "An allocation error",
+      "16 bytes from the next written region"
+    ],
+    "answer": 1,
+    "explanation": "A hole lies inside the file's logical size. It reads as zero-valued data while a read starting at EOF returns a byte count of zero."
+  },
+  {
+    "prompt": "GNU stat reports size=1073741824 blocks=16 unit=512. What allocation does it report for the file?",
+    "choices": ["512 bytes", "16 KiB", "1 GiB", "8 KiB"],
+    "answer": 3,
+    "explanation": "Multiply the block count by the accounting unit. Sixteen times 512 bytes is 8,192 bytes, or 8 KiB."
+  },
+  {
+    "prompt": "On a filesystem that supports sparse files, what can happen when truncate extends a new empty file to 1 GiB?",
+    "choices": [
+      "Its logical size becomes 1 GiB with no data blocks allocated",
+      "Its logical size stays zero until the first write",
+      "Every read from offset zero returns EOF",
+      "The filesystem must allocate 1 GiB of data blocks"
+    ],
+    "answer": 0,
+    "explanation": "The extended range can be a hole. It counts toward logical size and reads as zeros."
+  },
+  {
+    "prompt": "What can you conclude from a read that returns only zero-valued bytes?",
+    "choices": [
+      "The range is a hole",
+      "The range occupies one filesystem block",
+      "The returned contents are zero, and the range may be allocated or a hole",
+      "The file has reached EOF"
+    ],
+    "answer": 2,
+    "explanation": "Holes and allocated blocks containing zeros can produce identical read contents."
+  },
+  {
+    "prompt": "A filesystem reports no interior holes through SEEK_HOLE. Why can the file still be sparse?",
+    "choices": [
+      "SEEK_HOLE only checks open file descriptors with zero hard links",
+      "Linux permits a filesystem to report only the implied hole at EOF",
+      "GNU stat disables hole reporting when called first",
+      "Hole reporting works only on files whose logical size is zero"
+    ],
+    "answer": 1,
+    "explanation": "The filesystem can report the entire logical range as data even when parts of it have no allocated blocks."
+  }
+]
