@@ -1,0 +1,58 @@
+[
+  {
+    "prompt": "What happens to a record at 16 KiB after a successful punch covering 8 KiB through just before 16 KiB?",
+    "choices": [
+      "It moves to 8 KiB",
+      "It remains at 16 KiB",
+      "It starts at EOF",
+      "It is overwritten with zeros"
+    ],
+    "answer": 1,
+    "explanation": "Hole punching preserves file length and the offsets of bytes outside the selected range."
+  },
+  {
+    "prompt": "On a filesystem with 4 KiB blocks, how many whole blocks does a punch from 2 KiB up to 10 KiB cover?",
+    "choices": ["Zero", "Two", "Three", "One"],
+    "answer": 3,
+    "explanation": "Only the block from 4 KiB to 8 KiB lies entirely inside the range. The selected bytes in the two partial blocks are zeroed."
+  },
+  {
+    "prompt": "A read of the punched range returns zeros. What does that observation establish?",
+    "choices": [
+      "The bytes in the range read as zeros",
+      "All physical blocks backing the file were released",
+      "The file has shrunk",
+      "The server has already issued discard"
+    ],
+    "answer": 0,
+    "explanation": "The read checks logical contents. Explicitly written zeros can look identical to zeros read from holes."
+  },
+  {
+    "prompt": "A file's reported block count falls from 48 to 32 and the accounting unit is 512 bytes. How much did reported allocation fall?",
+    "choices": ["16 KiB", "64 KiB", "8 KiB", "512 bytes"],
+    "answer": 2,
+    "explanation": "The difference is 16 accounting units. Each is 512 bytes, so the difference is 8192 bytes."
+  },
+  {
+    "prompt": "The punch succeeds on local ext4 but returns Operation not supported on a Lustre scratch file. Which conclusion follows from those tests?",
+    "choices": [
+      "Every Lustre release rejects the operation",
+      "The local test demonstrated support only on the local filesystem",
+      "The Lustre file was successfully punched",
+      "A shorter punch is guaranteed to work on the Lustre mount"
+    ],
+    "answer": 1,
+    "explanation": "Support must be checked on the actual mount. The successful local experiment demonstrates the command and its effects there."
+  },
+  {
+    "prompt": "Why must a checkpoint writer coordinate with readers before punching an old record?",
+    "choices": [
+      "Readers need to recalculate all later offsets",
+      "The file descriptor is automatically closed",
+      "The file name disappears",
+      "Readers of the retired payload can get zeros instead of the old data"
+    ],
+    "answer": 3,
+    "explanation": "The logical bytes in the punched range are cleared. The application must ensure those bytes are no longer needed."
+  }
+]
