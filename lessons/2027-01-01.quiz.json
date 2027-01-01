@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "What does an unwritten extent describe?",
+    "choices": [
+      "A hole past EOF",
+      "Allocated space that reads as zeros",
+      "A range of written nonzero bytes",
+      "A cached read waiting for the device"
+    ],
+    "answer": 1,
+    "explanation": "The filesystem has a block mapping and marks it unwritten so readers receive zeros."
+  },
+  {
+    "prompt": "What can you infer from reading only zeros from a range inside a file?",
+    "choices": [
+      "The range has no allocation",
+      "The range has been preallocated",
+      "The application wrote zeros",
+      "The allocation state remains unknown"
+    ],
+    "answer": 3,
+    "explanation": "Holes, unwritten extents, and ordinary written blocks containing zeros can all yield identical bytes."
+  },
+  {
+    "prompt": "A file reports 8192 allocated blocks with a 512-byte accounting unit. How much allocation does that represent?",
+    "choices": ["4 MiB", "8 MiB", "32 MiB", "512 KiB"],
+    "answer": 0,
+    "explanation": "8192 multiplied by 512 is 4,194,304 bytes, or 4 MiB."
+  },
+  {
+    "prompt": "Space from 4 MiB up to 8 MiB is unwritten. A write fills 5 MiB up to 6 MiB. What can remain unwritten inside the reservation?",
+    "choices": [
+      "Only 5–6 MiB",
+      "Only 6–8 MiB",
+      "4–5 MiB and 6–8 MiB",
+      "All of 4–8 MiB"
+    ],
+    "answer": 2,
+    "explanation": "The write converts the middle slice to written data. The untouched prefix and suffix can keep their unwritten flags."
+  },
+  {
+    "prompt": "Which filefrag result directly identifies an unwritten mapping?",
+    "choices": [
+      "The last flag",
+      "The unwritten flag on an extent row",
+      "A missing row for that range",
+      "A nonzero logical offset"
+    ],
+    "answer": 1,
+    "explanation": "The unwritten flag describes an allocated mapping that returns zeros until written."
+  },
+  {
+    "prompt": "What does the local ext4 experiment establish about the deployed Lustre mount?",
+    "choices": [
+      "All OSTs reserve the same amount",
+      "Each reservation uses exactly 4 MiB of raw server capacity",
+      "Lustre will report the same extent flags",
+      "Lustre behavior needs to be checked on that mount"
+    ],
+    "answer": 3,
+    "explanation": "The test observes local ext4 behavior. The deployed mount can differ in preallocation support, extent reporting, and capacity accounting."
+  }
+]
