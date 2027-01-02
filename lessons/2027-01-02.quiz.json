@@ -1,0 +1,63 @@
+[
+  {
+    "prompt": "Where can a buffered reader find newly written data whose physical allocation is still pending?",
+    "choices": [
+      "In the page cache",
+      "In the inode number",
+      "In a sparse hole on the device",
+      "In the free-space bitmap"
+    ],
+    "answer": 0,
+    "explanation": "The buffered write puts the bytes in the page cache. A read can use that cached data before ext4 chooses physical blocks."
+  },
+  {
+    "prompt": "What distinguishes an unwritten extent from a delayed-allocation extent?",
+    "choices": [
+      "The unwritten extent always extends past EOF",
+      "The unwritten extent already has physical blocks",
+      "Delayed allocation always returns zeros to readers",
+      "Both states guarantee the payload is durable"
+    ],
+    "answer": 1,
+    "explanation": "An unwritten extent has an assigned block range. Delayed allocation postpones choosing the block range for dirty data."
+  },
+  {
+    "prompt": "Which logical block range does a 2 MiB write starting at 1 MiB cover when filefrag displays 4 KiB units?",
+    "choices": ["0–511", "256–512", "256–767", "512–1023"],
+    "answer": 2,
+    "explanation": "The write starts at block 256 and spans 512 blocks. Its last block is 256 + 512 − 1 = 767."
+  },
+  {
+    "prompt": "Why leave out filefrag -s when trying to observe pending allocation?",
+    "choices": [
+      "It reports offsets in bytes",
+      "It punches holes in dirty ranges",
+      "It skips FIEMAP on ext4",
+      "It syncs the file before asking for its extents"
+    ],
+    "answer": 3,
+    "explanation": "Sync can trigger writeback and block allocation before the extent query observes the file."
+  },
+  {
+    "prompt": "Why can delaying allocation reduce fragmentation?",
+    "choices": [
+      "The allocator can consider adjacent dirty ranges together",
+      "Every write is rounded down to one block",
+      "The page cache moves preexisting on-disk extents",
+      "The file grows by fewer logical bytes"
+    ],
+    "answer": 0,
+    "explanation": "At writeback, the allocator can see multiple adjacent dirty ranges and try to place them in contiguous device space."
+  },
+  {
+    "prompt": "The first post-write extent query already shows physical offsets. What can you conclude?",
+    "choices": [
+      "The write bypassed page cache",
+      "Blocks had been assigned by the time of the query",
+      "The write is durable",
+      "Delayed allocation is disabled on the mount"
+    ],
+    "answer": 1,
+    "explanation": "Background writeback may have assigned blocks before the query. A mapping alone neither identifies when allocation began nor proves durability."
+  }
+]
